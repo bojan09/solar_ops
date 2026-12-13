@@ -12,6 +12,10 @@ import { SubmitButton } from '@/components/SubmitButton';
 import { UnitForm } from '@/components/equipment/UnitForm';
 import { AddPositionForm } from '@/components/equipment/AddPositionForm';
 import { installUnit, removeUnit, updatePosition, deletePosition } from '../../equipment/actions';
+import { opsCopy } from '@/lib/copy/ops';
+import { teamOf } from '@/lib/data';
+import { ReportFaultForm } from '@/components/ops/ReportFaultForm';
+import { CreateOrderForm } from '@/components/ops/CreateOrderForm';
 
 export async function generateMetadata({ params }: { params: Promise<{ orgId: string; positionId: string }> }): Promise<Metadata> {
   const { orgId, positionId } = await params;
@@ -62,6 +66,9 @@ export default async function PositionPage({ params, searchParams }: { params: P
   }
   const label = pos.kind === 'device' ? typeName(typeById.get(pos.type_id ?? ''), lang) : c.kinds[pos.kind];
   const okMsg = sp.ok && sp.ok in c ? (c as unknown as Record<string, string>)[sp.ok] : null;
+  const oc = opsCopy(lang);
+  const team = owner ? await teamOf(orgId) : [];
+  const assignees = team.filter((m) => m.status === 'active' && m.role !== 'viewer').map((m) => ({ id: m.userId, name: m.name || m.email || '—' }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -81,6 +88,23 @@ export default async function PositionPage({ params, searchParams }: { params: P
         <h1 className="tabular mt-2 text-3xl font-semibold tracking-tight">{pos.code}</h1>
         {pos.name && <p className="mt-1 text-ink-2">{pos.name}</p>}
       </header>
+
+      {sp.ook && <p className="ok" role="status">{oc.done[sp.ook]}</p>}
+      {sp.oe && <p className="error" role="alert">{oc.err[sp.oe] ?? oc.err.generic}</p>}
+      {me.role !== 'viewer' && !pos.decommissioned_at && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <details className="card p-0">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center px-5 font-semibold text-danger [&::-webkit-details-marker]:hidden">{oc.report}</summary>
+            <div className="border-t border-line p-5"><ReportFaultForm c={oc} orgId={orgId} plantId={plant.id} positionId={pos.id} back={self} stay /></div>
+          </details>
+          {owner && (
+            <details className="card p-0">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center px-5 font-semibold text-brand [&::-webkit-details-marker]:hidden">{oc.newOrder}</summary>
+              <div className="border-t border-line p-5"><CreateOrderForm c={oc} orgId={orgId} back={self} plantId={plant.id} positionId={pos.id} people={assignees} /></div>
+            </details>
+          )}
+        </div>
+      )}
 
       {holdsUnit && (
         <section className="card p-6" aria-labelledby="cur-h">

@@ -138,3 +138,63 @@ export async function contactsOf(orgId: string, plantId?: string) {
     || (plantId ? Number(b.plant_ids.length > 0) - Number(a.plant_ids.length > 0) : 0)
     || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
 }
+
+// ── Operations ───────────────────────────────────────────────────────────────────────────────────────────────────
+import type { FaultRow, WorkOrderRow, WoEventRow } from '@/lib/database.types';
+export type FaultListRow = FaultRow & { plants: { code: string; name: string } | null; positions: { code: string } | null; work_orders: { number: string } | null };
+export type OrderListRow = WorkOrderRow & { plants: { code: string; name: string } | null; positions: { code: string } | null };
+export const ACTIVE_WO = ['open', 'assigned', 'accepted', 'in_progress', 'paused', 'completed'];
+
+export async function faultsOf(orgId: string, opts: { status?: string; plant?: string; limit?: number } = {}) {
+  const supabase = await createClient();
+  let q = supabase.from('faults').select('*, plants(code, name), positions(code), work_orders!faults_work_order_fkey(number)').eq('org_id', orgId);
+  if (opts.status === 'open') q = q.in('status', ['new', 'triaged']);
+  else if (opts.status) q = q.eq('status', opts.status);
+  if (opts.plant) q = q.eq('plant_id', opts.plant);
+  const { data } = await q.order('reported_at', { ascending: false }).limit(opts.limit ?? 200);
+  return (data ?? []) as unknown as FaultListRow[];
+}
+
+export async function faultIn(orgId: string, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from('faults').select('*, plants(code, name), positions(code), work_orders!faults_work_order_fkey(number)').eq('org_id', orgId).eq('id', id).maybeSingle();
+  return data as unknown as FaultListRow | null;
+}
+
+export async function ordersOf(orgId: string, opts: { filter?: 'active' | 'mine' | 'done' | 'all'; userId?: string; plant?: string; limit?: number } = {}) {
+  const supabase = await createClient();
+  let q = supabase.from('work_orders').select('*, plants(code, name), positions(code)').eq('org_id', orgId);
+  const f = opts.filter ?? 'active';
+  if (f === 'active') q = q.in('status', ACTIVE_WO);
+  if (f === 'done') q = q.in('status', ['closed', 'cancelled']);
+  if (f === 'mine' && opts.userId) q = q.eq('assignee_id', opts.userId).in('status', ['assigned', 'accepted', 'in_progress', 'paused']);
+  if (opts.plant) q = q.eq('plant_id', opts.plant);
+  const { data } = await q.order('due_date', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).limit(opts.limit ?? 200);
+  const pri = ['critical', 'high', 'medium', 'low'];
+  return ((data ?? []) as unknown as OrderListRow[]).sort((a, b) => (f === 'done' ? 0 : pri.indexOf(a.priority) - pri.indexOf(b.priority)) || String(a.due_date).localeCompare(String(b.due_date)));
+}
+
+export async function orderIn(orgId: string, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: wo } = await supabase.from('work_orders').select('*, plants(code, name), positions(code), equipment(id, serial, equipment_models(manufacturer, model))').eq('org_id', orgId).eq('id', id).maybeSingle();
+  if (!wo) return null;
+  const [{ data: events }, { data: faults }] = await Promise.all([
+    supabase.from('wo_events').select('*').eq('work_order_id', id).order('at'),
+    supabase.from('faults').select('id, number, title, severity, status').eq('work_order_id', id),
+  ]);
+  return { wo: wo as unknown as OrderListRow & { equipment: { id: string; serial: string | null; equipment_models: { manufacturer: string; model: string } | null } | null }, events: (events ?? []) as WoEventRow[], faults: (faults ?? []) as Pick<FaultRow, 'id' | 'number' | 'title' | 'severity' | 'status'>[] };
+}
+
+export async function settingsOf(orgId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from('org_settings').select('*').eq('org_id', orgId).maybeSingle();
+  return { tariff: Number(data?.tariff_mkd_mwh ?? 5500), thresholds: data?.priority_thresholds ?? { medium: 2000, high: 10000, critical: 40000 } };
+}
+
+// Display names for people (assignees, reporters, timeline actors) of one company.
+export async function peopleOf(orgId: string) {
+  const team = await teamOf(orgId);
+  return new Map(team.map((m) => [m.userId, m.name || m.email || '—']));
+}

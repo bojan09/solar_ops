@@ -23,12 +23,16 @@ export default async function OrgLayout({ children, params }: { children: React.
   const base = `/app/${orgId}`;
   const items: NavItem[] = [
     { href: base, label: t.navHome, icon: 'home', exact: true },
+    { href: `${base}/work-orders`, label: t.navOrders, icon: 'orders' },
+    { href: `${base}/faults`, label: t.navFaults, icon: 'faults' },
     { href: `${base}/plants`, label: t.navPlants, icon: 'plants' },
     { href: `${base}/equipment`, label: t.navEquipment, icon: 'equipment' },
     { href: `${base}/contacts`, label: t.navContacts, icon: 'contacts' },
-    ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem] : []),
+    ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem, { href: `${base}/settings`, label: t.navSettings, icon: 'settings' } as NavItem] : []),
   ];
-  const soon = [t.navFaults, t.navOrders];
+  // Phone bottom bar: four main destinations + More (everything else).
+  const bottom: NavItem[] = [...items.slice(0, 4), { href: `${base}/more`, label: t.navMore, icon: 'more' }];
+  const soon: string[] = [];
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
@@ -46,7 +50,7 @@ export default async function OrgLayout({ children, params }: { children: React.
         </div>
         <nav aria-label={t.navMenu} className="mt-4 flex-1 overflow-y-auto px-3">
           <SideNav items={items} />
-          <p className="mt-6 px-3 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{t.navSoon}</p>
+          {soon.length > 0 && <p className="mt-6 px-3 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{t.navSoon}</p>}
           <ul className="mt-1 space-y-1" aria-label={t.navSoon}>
             {soon.map((s) => (
               <li key={s} className="flex min-h-10 items-center justify-between rounded-xl px-3 text-sm text-ink-3">
@@ -84,7 +88,7 @@ export default async function OrgLayout({ children, params }: { children: React.
       </header>
 
       <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-12">{children}</main>
-      {items.length > 1 && <BottomNav items={items} label={t.navMenu} />}
+      <BottomNav items={bottom} label={t.navMenu} />
     </div>
   );
 }
