@@ -2,9 +2,9 @@
 // Company navigation with active state. Used in the desktop sidebar and the phone bottom bar.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList, Cpu, LayoutDashboard, MapPin, TriangleAlert, Users } from 'lucide-react';
+import { ClipboardList, Cpu, LayoutDashboard, MapPin, Phone, TriangleAlert, Users } from 'lucide-react';
 
-const ICONS = { home: LayoutDashboard, team: Users, plants: MapPin, equipment: Cpu, faults: TriangleAlert, orders: ClipboardList } as const;
+const ICONS = { home: LayoutDashboard, team: Users, plants: MapPin, equipment: Cpu, contacts: Phone, faults: TriangleAlert, orders: ClipboardList } as const;
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };
 
 function useActive() {

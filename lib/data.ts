@@ -124,3 +124,17 @@ export async function unitIn(orgId: string, id: string) {
   const { data: history } = await supabase.from('installations').select('*, positions(id, code, kind, plant_id, plants(code, name))').eq('equipment_id', id).order('installed_at', { ascending: false }).limit(100);
   return { unit: unit as unknown as EquipmentRow & { equipment_models: ModelRow & { equipment_types: EquipmentTypeRow } }, history: (history ?? []) as unknown as (InstallationRow & { positions: { id: string; code: string; kind: string; plant_id: string; plants: { code: string; name: string } | null } | null })[] };
 }
+
+// ── Contacts ─────────────────────────────────────────────────────────────────────────────────────────────────────
+import type { ContactRow } from '@/lib/database.types';
+const KIND_ORDER = ['dso', 'emergency', 'insurer', 'landowner', 'security', 'cleaning', 'service', 'supplier', 'authority', 'other'];
+// Emergency first, then contacts of this plant, then by kind and name.
+export async function contactsOf(orgId: string, plantId?: string) {
+  const supabase = await createClient();
+  let q = supabase.from('contacts').select('*').eq('org_id', orgId).is('archived_at', null);
+  if (plantId) q = q.or(`plant_ids.eq.{},plant_ids.cs.{${plantId}}`);
+  const { data } = await q.limit(500);
+  return ((data ?? []) as ContactRow[]).sort((a, b) => Number(b.emergency) - Number(a.emergency)
+    || (plantId ? Number(b.plant_ids.length > 0) - Number(a.plant_ids.length > 0) : 0)
+    || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
+}

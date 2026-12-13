@@ -34,6 +34,7 @@ export type Database = {
       positions: { Row: PositionRow; Insert: Partial<PositionRow> & { org_id: string; plant_id: string; kind: string; code: string }; Update: Partial<PositionRow>; Relationships: [] };
       equipment: { Row: EquipmentRow; Insert: Partial<EquipmentRow> & { org_id: string; model_id: string }; Update: Partial<EquipmentRow>; Relationships: [] };
       installations: { Row: InstallationRow; Insert: Partial<InstallationRow> & { org_id: string; equipment_id: string; position_id: string }; Update: Partial<InstallationRow>; Relationships: [] };
+      contacts: { Row: ContactRow; Insert: Partial<ContactRow> & { org_id: string; name: string }; Update: Partial<ContactRow>; Relationships: [] };
       profiles: {
         Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string };
         Insert: { created_at?: string; email?: string | null; full_name?: string | null; id: string; phone?: string | null; updated_at?: string };
@@ -77,6 +78,8 @@ export type EquipmentRow = Stamps & { id: string; org_id: string; model_id: stri
 export type InstallationRow = Stamps & { id: string; org_id: string; equipment_id: string; position_id: string; installed_at: string; removed_at: string | null; reason: string; end_reason: string | null; notes: string | null };
 export type TreeRow = { id: string; parent_id: string | null; kind: string; code: string; name: string | null; type_id: string | null; dc_kwp: number | null; decommissioned_at: string | null; mppts: number; strings: number; modules: number; equipment_id: string | null; serial: string | null; manufacturer: string | null; model: string | null; condition: string | null };
 export type PlantTotals = { blocks: number; inverters: number; mppts: number; strings: number; modules: number; devices: number; installed: number; empty_inverters: number; dc_kwp: number; ac_kw: number };
+
+export type ContactRow = Stamps & { id: string; org_id: string; kind: string; name: string; organisation: string | null; phone: string | null; phone2: string | null; email: string | null; notes: string | null; emergency: boolean; plant_ids: string[]; archived_at: string | null };
 
 export type Role = 'owner' | 'technician' | 'viewer';
 export type MembershipStatus = 'pending' | 'active' | 'removed';

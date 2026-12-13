@@ -5,7 +5,9 @@ import { ArrowLeft, Navigation, Pencil, Trash2 } from 'lucide-react';
 import { getDict, fill } from '@/lib/i18n';
 import { plantsCopy } from '@/lib/copy/plants';
 import { currentUser } from '@/lib/supabase/server';
-import { catalogOf, membershipIn, plantIn, plantStructure } from '@/lib/data';
+import { catalogOf, contactsOf, membershipIn, plantIn, plantStructure } from '@/lib/data';
+import { contactsCopy } from '@/lib/copy/contacts';
+import { ContactCard } from '@/components/contacts/ContactCard';
 import { equipmentCopy } from '@/lib/copy/equipment';
 import { importCopy } from '@/lib/copy/importing';
 import { StructureSection } from '@/components/equipment/StructureSection';
@@ -33,7 +35,8 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
   const c = plantsCopy(lang);
   const ec = equipmentCopy(lang);
   const owner = me.role === 'owner';
-  const [{ tree, totals }, { types, models }] = await Promise.all([plantStructure(p.id), catalogOf(orgId)]);
+  const [{ tree, totals }, { types, models }, contacts] = await Promise.all([plantStructure(p.id), catalogOf(orgId), contactsOf(orgId, p.id)]);
+  const cc = contactsCopy(lang);
   const base = `/app/${orgId}/plants`;
   const loc = p.lat != null && p.lng != null ? { lat: Number(p.lat), lng: Number(p.lng) } : null;
   const date = (d: string | null) => (d ? new Intl.DateTimeFormat(lang === 'mk' ? 'mk-MK' : 'en-GB', { dateStyle: 'medium', timeZone: 'Europe/Skopje' }).format(new Date(d)) : c.notSet);
@@ -94,6 +97,16 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
 
       <StructureSection importLabel={importCopy(lang).open} c={ec} lang={lang} orgId={orgId} plant={{ id: p.id, code: p.code }} owner={owner} tree={tree} totals={totals} types={types} models={models}
         error={sp.e} generated={sp.generated} />
+
+      <section aria-labelledby="pc-h" className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="pc-h" className="text-xl font-semibold">{cc.plantSection}</h2>
+          <Link href={`/app/${orgId}/contacts?plant=${p.id}`} className="text-sm font-medium text-brand">{cc.all} →</Link>
+        </div>
+        {contacts.length ? (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{contacts.slice(0, 6).map((x) => <li key={x.id}><ContactCard c={cc} x={x} /></li>)}</ul>
+        ) : <p className="card text-sm text-ink-2">{cc.none}</p>}
+      </section>
 
       {owner && (
         <details id="delete" className="card group p-0" open={!!sp.error}>

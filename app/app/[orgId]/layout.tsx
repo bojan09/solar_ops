@@ -25,6 +25,7 @@ export default async function OrgLayout({ children, params }: { children: React.
     { href: base, label: t.navHome, icon: 'home', exact: true },
     { href: `${base}/plants`, label: t.navPlants, icon: 'plants' },
     { href: `${base}/equipment`, label: t.navEquipment, icon: 'equipment' },
+    { href: `${base}/contacts`, label: t.navContacts, icon: 'contacts' },
     ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem] : []),
   ];
   const soon = [t.navFaults, t.navOrders];

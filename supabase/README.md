@@ -11,9 +11,10 @@ Migrations in `migrations/` are applied to the project in order; file names matc
 | 20261213135755 equipment | Equipment types (9 standard, shared read-only + company types), models, structure positions (block → inverter → MPPT → string → panel, devices; placement rules in a trigger), units, installation history (one open row per position and unit). Functions: `install_equipment` (install / swap / move), `remove_equipment`, `generate_structure` |
 | 20261213140622 structure_reads | `plant_tree` (blocks, inverters, devices with counts and the unit installed now) and `plant_totals` (counts, DC kWp from structure, AC kW from installed inverters); ~130 ms on a 6 000-position plant |
 | 20261213173428 imports | `import_structure` and `import_units`: spreadsheet rows into one plant, idempotent (re-running creates nothing twice), one transaction per chunk (≤ 5 000 rows), Owner only |
+| 20261213174528 contacts | Contacts outside the company (grid operator, emergency, insurer, landowner…), for all plants or selected ones (plants checked to be the company's), emergency first. Members read; Owner writes |
 
 ## Tests
-`tests/*.test.sql` (tenancy_core, plants, equipment, imports) check access rules with fictitious users. Run it inside a transaction and roll back:
+`tests/*.test.sql` (tenancy_core, plants, equipment, imports, contacts) check access rules with fictitious users. Run it inside a transaction and roll back:
 `begin; <file contents>; rollback;` (SQL editor or MCP `execute_sql`). It raises an exception on the first failed rule.
 
 ## Functions the app calls (RPC, signed-in users only)

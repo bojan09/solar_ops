@@ -42,12 +42,19 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - `public/showcase` — demo screenshots (WebP)
 - `docs/BACKEND_PLAN.md` — phased plan (file paths like `js/...` refer to the prototype repo)
 
+## Phase 2 (plants and equipment)
+- Plants: list, map (Leaflet + OpenStreetMap), location picker, detail, edit, delete with code confirmation.
+- Structure: generator, tree with the unit installed now, positions with install / swap / remove and history.
+- Catalogue (standard + own types, models with type-specific fields), equipment units with QR labels.
+- Import from .xlsx / .csv (incl. FusionSolar device lists): mapping, preview, idempotent chunked save.
+- Contacts: per company, for all or selected plants, emergency first with call buttons.
+
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/tenancy.e2e.mjs
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, tenancy
 ```
-The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — remove its org and users afterwards.
+The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 
 ## Deploy (Vercel)
 Vercel project from this repo, framework Next.js, root directory = repo root. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (both public).
