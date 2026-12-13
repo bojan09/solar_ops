@@ -1,19 +1,27 @@
 import type { Metadata, Viewport } from 'next';
+import { Onest } from 'next/font/google';
 import './globals.css';
 import { getLang } from '@/lib/i18n';
 
+// Variable font with Cyrillic, so Macedonian renders in the brand font instead of a system fallback. Self-hosted by next/font.
+const onest = Onest({ subsets: ['latin', 'cyrillic'], display: 'swap', variable: '--font-onest' });
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://solar-ops-psi.vercel.app';
+
 export const metadata: Metadata = {
-  title: { default: 'SolarOps', template: '%s · SolarOps' },
-  description: 'Solar plant maintenance: plants, equipment, faults, work orders and stock.',
+  metadataBase: new URL(SITE),
+  title: { default: 'SolarOps — одржување на соларни централи', template: '%s · SolarOps' },
+  description: 'Централи, опрема, дефекти, работни налози и производство на едно место – за сопственици и техничари на соларни централи.',
   icons: { icon: '/logo.svg' },
+  openGraph: { type: 'website', siteName: 'SolarOps', locale: 'mk_MK', alternateLocale: ['en_US'] },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0369a1' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#071226' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang}>
-      <body className="min-h-dvh antialiased">{children}</body>
+    <html lang={lang} className={onest.variable}>
+      <body className="min-h-dvh font-sans antialiased">{children}</body>
     </html>
   );
 }

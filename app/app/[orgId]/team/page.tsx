@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
@@ -33,11 +32,11 @@ export default async function Team({ params, searchParams }: { params: Promise<{
   );
   return (
     <div className="flex flex-col gap-6">
-      <div><Link className="text-sm text-brand" href={`/app/${orgId}`}>← {org?.name}</Link><h1 className="mt-1 text-2xl font-bold">{t.team}</h1></div>
+      <div><p className="text-sm text-ink-3">{org?.name}</p><h1 className="mt-1 text-3xl font-semibold tracking-tight">{t.team}</h1></div>
       {sp.error && <p className="error" role="alert">{t.errInvite[sp.error] ?? t.errGeneric}</p>}
 
       <section className="card" aria-labelledby="pending-h">
-        <h2 id="pending-h" className="mb-3 text-lg font-semibold">{t.waitingApproval} <span className="badge bg-amber-100 text-amber-800">{pending.length}</span></h2>
+        <h2 id="pending-h" className="mb-3 text-lg font-semibold">{t.waitingApproval} <span className="badge bg-sun-soft text-sun-strong">{pending.length}</span></h2>
         {pending.length ? <ul className="divide-y divide-line" data-testid="pending-list">{pending.map((m) => (
           <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><div className="font-semibold">{who(m)}</div><div className="text-xs text-ink-2">{m.email} · {via(m.joinedVia)} · {fmt(m.createdAt)}</div></div>
@@ -49,7 +48,7 @@ export default async function Team({ params, searchParams }: { params: Promise<{
       </section>
 
       <section className="card" aria-labelledby="members-h">
-        <h2 id="members-h" className="mb-3 text-lg font-semibold">{t.members} <span className="badge bg-slate-100 text-slate-700">{active.length}</span></h2>
+        <h2 id="members-h" className="mb-3 text-lg font-semibold">{t.members} <span className="badge bg-surface-2 text-ink-2">{active.length}</span></h2>
         <ul className="divide-y divide-line" data-testid="member-list">{active.map((m) => (
           <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><div className="font-semibold">{who(m)}{m.userId === user.id && <span className="text-ink-2"> ({t.you})</span>}</div><div className="text-xs text-ink-2">{m.email}{m.phone ? ` · ${m.phone}` : ''} · {via(m.joinedVia)}</div></div>
@@ -72,7 +71,7 @@ export default async function Team({ params, searchParams }: { params: Promise<{
             return (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
                 <div><b>{i.kind === 'link' ? 'QR / link' : `${t.forEmail} ${i.email}`}</b> · {t.roles[i.role as Role]} · {t.expires} {fmt(i.expires_at)} · {t.uses} {i.uses}{i.max_uses ? `/${i.max_uses}` : ''}</div>
-                {state ? <span className="badge bg-slate-100 text-slate-600">{state}</span> : (
+                {state ? <span className="badge bg-surface-2 text-ink-3">{state}</span> : (
                   <form action={revokeInvite}><input type="hidden" name="orgId" value={orgId} /><input type="hidden" name="id" value={i.id} /><button className="btn btn-sm btn-danger" type="submit">{t.revoke}</button></form>
                 )}
               </li>

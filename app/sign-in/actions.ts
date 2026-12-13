@@ -6,6 +6,8 @@ import { safeNext } from '@/lib/safeNext';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+// The form posts back to the page it came from (sign-in or sign-up), so errors and the code step stay there.
+const back = (v: FormDataEntryValue | null) => (v === 'sign-up' ? '/sign-up' : '/sign-in');
 
 async function origin() {
   const h = await headers();
@@ -18,11 +20,12 @@ async function origin() {
 export async function sendEmailLink(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const next = safeNext(formData.get('next'));
-  if (!EMAIL.test(email)) redirect(`/sign-in?${q({ next, error: 'email' })}`);
+  const page = back(formData.get('from'));
+  if (!EMAIL.test(email)) redirect(`${page}?${q({ next, email, error: 'email' })}`);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`, shouldCreateUser: true } });
-  if (error) redirect(`/sign-in?${q({ next, email, error: error.status === 429 ? 'rate' : 'send' })}`);
-  redirect(`/sign-in?${q({ next, email, sent: '1' })}`);
+  if (error) redirect(`${page}?${q({ next, email, error: error.status === 429 ? 'rate' : 'send' })}`);
+  redirect(`${page}?${q({ next, email, sent: '1' })}`);
 }
 
 // The code from the email: works when the link would open in another browser (in-app browsers).
@@ -30,8 +33,9 @@ export async function verifyCode(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const token = String(formData.get('code') ?? '').replace(/\s/g, '');
   const next = safeNext(formData.get('next'));
+  const page = back(formData.get('from'));
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-  if (error) redirect(`/sign-in?${q({ next, email, sent: '1', error: 'code' })}`);
+  if (error) redirect(`${page}?${q({ next, email, sent: '1', error: 'code' })}`);
   redirect(next);
 }

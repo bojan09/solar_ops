@@ -14,7 +14,7 @@ export function InviteForms({ orgId, t, roles, errors }: { orgId: string; t: L; 
           {res.kind === 'link' && <div className="shrink-0 rounded-lg bg-white p-1" dangerouslySetInnerHTML={{ __html: res.qr }} aria-label="QR" />}
           <div className="flex min-w-0 flex-col gap-2">
             <p className="text-sm font-semibold">{t.linkOnce}</p>
-            <code className="break-all rounded bg-slate-100 px-2 py-1 text-xs" data-testid="invite-link">{res.link}</code>
+            <code className="break-all rounded-lg bg-surface-2 px-2 py-1 text-xs" data-testid="invite-link">{res.link}</code>
             <div><CopyButton text={res.link} label={t.copy} done={t.copied} /></div>
             {res.kind === 'email' && <p className="text-xs text-ink-2">{t.emailNotSent}</p>}
           </div>

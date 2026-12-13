@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { Brand } from '@/components/Brand';
-import { LangToggle } from '@/components/LangToggle';
+import { Ticket } from 'lucide-react';
+import { AuthShell } from '@/components/auth/AuthShell';
+import { SubmitButton } from '@/components/SubmitButton';
 import { getDict } from '@/lib/i18n';
 import { currentUser } from '@/lib/supabase/server';
 import { acceptInvite } from '@/app/app/actions';
@@ -9,22 +10,23 @@ import { acceptInvite } from '@/app/app/actions';
 export const metadata: Metadata = { title: 'Invitation' };
 
 // Opened from the QR code or the invitation link. Accepting is an explicit button press (no action on page load).
+// Signed-out visitors are usually new technicians, so they go to sign-up (which links to sign-in).
 export default async function Join({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { token } = await params;
   const sp = await searchParams;
   const user = await currentUser();
-  if (!user) redirect(`/sign-in?next=${encodeURIComponent(`/join/${token}`)}`);
+  if (!user) redirect(`/sign-up?next=${encodeURIComponent(`/join/${token}`)}`);
   const { t } = await getDict();
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4">
-      <header className="flex items-center justify-between py-4"><Brand href="/app" /><LangToggle /></header>
-      <section className="card mt-6 flex flex-col gap-4">
-        <h1 className="text-2xl font-bold">{t.joinTitle}</h1>
-        <p className="text-ink-2">{t.joinLead}</p>
-        {sp.error && <p className="error" role="alert">{t.errInvite[sp.error] ?? t.errGeneric}</p>}
-        <form action={acceptInvite}><input type="hidden" name="token" value={token} /><button className="btn btn-primary w-full" type="submit">{t.accept}</button></form>
-        <p className="text-xs text-ink-2">{user.email}</p>
+    <AuthShell t={t}>
+      <section aria-labelledby="join-h">
+        <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"><Ticket className="size-6" aria-hidden /></span>
+        <h1 id="join-h" className="mt-5 text-3xl font-semibold tracking-tight">{t.joinTitle}</h1>
+        <p className="mt-2 text-ink-2">{t.joinLead}</p>
+        {sp.error && <p className="error mt-5" role="alert">{t.errInvite[sp.error] ?? t.errGeneric}</p>}
+        <form action={acceptInvite} className="mt-6"><input type="hidden" name="token" value={token} /><SubmitButton pending={t.accept} className="btn btn-primary btn-lg w-full">{t.accept}</SubmitButton></form>
+        <p className="mt-4 text-sm text-ink-3">{user.email}</p>
       </section>
-    </main>
+    </AuthShell>
   );
 }

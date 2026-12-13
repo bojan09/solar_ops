@@ -21,9 +21,25 @@ npm run dev                  # http://localhost:3000
 ```
 In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 
+## Front door (phase 1c)
+- `/` landing page: animated hero (live plant preview), features, roles, how it works, demo screenshots, FAQ.
+- `/sign-up` and `/sign-in`: same passwordless flow (Google or email link/code), different wording; consent line on sign-up.
+- `/privacy`, `/terms`: **drafts** with `[placeholders]` for the operator's details; `noindex` until reviewed.
+- Signed-in shell: sidebar on desktop, top bar + bottom navigation on phones; light/dark follows the system.
+
+## Design system
+- Tokens in `app/globals.css` (`:root` light, `prefers-color-scheme: dark`), mapped to Tailwind via `@theme inline`. Components use tokens, never raw hex.
+- Font: Onest (variable, Latin + Cyrillic), self-hosted with `next/font`.
+- Motion: CSS keyframes (transform/opacity only) + Motion (`motion/react`, `LazyMotion` + `m`) only in the hero preview. Everything stops under `prefers-reduced-motion`.
+- Scroll reveal: `components/landing/Reveal.tsx` (IntersectionObserver, no library); use `data-reveal` only below the fold.
+- Numbers: `lib/format.ts` (deterministic; `Intl` 'mk-MK' differs between browsers and breaks hydration).
+- Copy: `lib/i18n.ts` (app), `lib/copy/landing.ts`, `lib/copy/legal.ts` (mk source, en mirror, type-checked).
+
 ## Layout
 - `app/`, `components/`, `lib/` — Next.js app
 - `supabase/` — migrations, SQL tests, schema docs
+- `components/landing`, `components/auth`, `components/shell` — page sections, auth layout, app navigation
+- `public/showcase` — demo screenshots (WebP)
 - `docs/BACKEND_PLAN.md` — phased plan (file paths like `js/...` refer to the prototype repo)
 
 ## Checks

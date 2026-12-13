@@ -34,6 +34,19 @@ const mk = {
   joinActive: 'Се придруживте на {org}.', joinPending: 'Барањето за {org} е испратено. Сопственикот треба да ве одобри.',
   errInvite: { invitation_invalid: 'Поканата не е важечка или е откажана.', invitation_expired: 'Поканата е истечена. Побарајте нова.', invitation_used: 'Поканата е веќе искористена.', invitation_other_email: 'Оваа покана е за друга е-пошта. Најавете се со адресата на која е испратена.', forbidden: 'Немате дозвола за ова.', last_owner: 'Компанијата мора да има барем еден сопственик.' } as Record<string, string>,
   language: 'English',
+  signUp: 'Отвори сметка', signUpTitle: 'Отворете сметка', signUpLead: 'За една минута, со Google или е-пошта. Без лозинка.',
+  signInLead2: 'Добредојдовте назад. Најавете се со Google или со е-пошта.',
+  noAccount: 'Немате сметка?', haveAccount: 'Веќе имате сметка?',
+  emailHint: 'Ќе ви испратиме линк и код за најава. Без лозинка.', sending: 'Се испраќа…', verifying: 'Се проверува…', redirecting: 'Се пренасочува…',
+  checkEmailTitle: 'Проверете ја е-поштата', useOtherEmail: 'Користи друга е-пошта',
+  consentPre: 'Со продолжување се согласувате со', terms: 'Условите за користење', and: 'и', privacy: 'Политиката за приватност', privacyShort: 'Приватност', termsShort: 'Услови за користење',
+  signUpSteps: ['Сметка', 'Компанија', 'Тим'],
+  panelTitle: 'Одржување на соларни централи, на едно место.',
+  panelPoints: ['Опрема со QR код и историја', 'Аларми што стануваат работни налози', 'Изгубена енергија во денари', 'Техничарите се приклучуваат со QR, вие одобрувате'],
+  panelNote: 'Податоците се чуваат во Европа, одделени по компанија.',
+  navHome: 'Преглед', navTeam: 'Тим', navMenu: 'Мени', navSoon: 'Наскоро', navPlants: 'Централи', navEquipment: 'Опрема', navFaults: 'Дефекти', navOrders: 'Работни налози',
+  account: 'Сметка', skip: 'Прескокни до содржината',
+  getStarted: 'Први чекори', stepCompany: 'Компанијата е отворена', stepInvite: 'Поканете го тимот', stepInviteLead: 'Покажете QR код на техничарите и одобрете ги.', stepPlants: 'Внесете ги централите', stepPlantsLead: 'Рачно или увоз од Excel и FusionSolar – доаѓа во следната фаза.', done: 'Готово', companiesLead: 'Изберете компанија или отворете нова.', pendingCount: 'чекаат', activeMembers: 'активни',
 };
 export type Dict = typeof mk;
 
@@ -70,6 +83,19 @@ const en: Dict = {
   joinActive: 'You joined {org}.', joinPending: 'Your request to join {org} was sent. The owner needs to approve you.',
   errInvite: { invitation_invalid: 'The invitation is not valid or was cancelled.', invitation_expired: 'The invitation has expired. Ask for a new one.', invitation_used: 'The invitation was already used.', invitation_other_email: 'This invitation is for another email. Sign in with the address it was sent to.', forbidden: 'You are not allowed to do this.', last_owner: 'A company needs at least one Owner.' },
   language: 'Македонски',
+  signUp: 'Create account', signUpTitle: 'Create your account', signUpLead: 'Takes a minute, with Google or email. No password.',
+  signInLead2: 'Welcome back. Sign in with Google or email.',
+  noAccount: 'No account yet?', haveAccount: 'Already have an account?',
+  emailHint: 'We’ll email you a sign-in link and code. No password.', sending: 'Sending…', verifying: 'Checking…', redirecting: 'Redirecting…',
+  checkEmailTitle: 'Check your email', useOtherEmail: 'Use another email',
+  consentPre: 'By continuing you agree to the', terms: 'Terms of use', and: 'and', privacy: 'Privacy policy', privacyShort: 'Privacy', termsShort: 'Terms of use',
+  signUpSteps: ['Account', 'Company', 'Team'],
+  panelTitle: 'Solar plant maintenance, in one place.',
+  panelPoints: ['Equipment with QR codes and history', 'Alarms that become work orders', 'Lost energy counted in money', 'Technicians join by QR, you approve'],
+  panelNote: 'Data is stored in Europe, separated per company.',
+  navHome: 'Overview', navTeam: 'Team', navMenu: 'Menu', navSoon: 'Soon', navPlants: 'Plants', navEquipment: 'Equipment', navFaults: 'Faults', navOrders: 'Work orders',
+  account: 'Account', skip: 'Skip to content',
+  getStarted: 'Getting started', stepCompany: 'Company created', stepInvite: 'Invite your team', stepInviteLead: 'Show the QR code to your technicians and approve them.', stepPlants: 'Add your plants', stepPlantsLead: 'By hand or import from Excel and FusionSolar – coming in the next phase.', done: 'Done', companiesLead: 'Choose a company or open a new one.', pendingCount: 'waiting', activeMembers: 'active',
 };
 
 export type Lang = 'mk' | 'en';

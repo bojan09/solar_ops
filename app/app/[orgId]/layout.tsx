@@ -1,0 +1,87 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeftRight, ChevronDown } from 'lucide-react';
+import { Brand } from '@/components/Brand';
+import { LangToggle } from '@/components/LangToggle';
+import { RoleBadge } from '@/components/RoleBadge';
+import { SideNav, BottomNav, type NavItem } from '@/components/shell/NavLinks';
+import { SignOutButton } from '@/components/shell/SignOutButton';
+import { getDict } from '@/lib/i18n';
+import { currentUser, createClient } from '@/lib/supabase/server';
+import { membershipIn } from '@/lib/data';
+
+// Company shell: sidebar on desktop (≥1024px), top bar + bottom navigation on phones.
+// Modules that arrive in later phases are listed as "Soon" (visible, not clickable) so the roadmap is clear.
+export default async function OrgLayout({ children, params }: { children: React.ReactNode; params: Promise<{ orgId: string }> }) {
+  const { orgId } = await params;
+  const user = (await currentUser())!;
+  const me = await membershipIn(orgId, user.id);
+  if (!me || me.status !== 'active') notFound();
+  const { t } = await getDict();
+  const supabase = await createClient();
+  const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
+  const base = `/app/${orgId}`;
+  const items: NavItem[] = [
+    { href: base, label: t.navHome, icon: 'home', exact: true },
+    ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem] : []),
+  ];
+  const soon = [t.navPlants, t.navEquipment, t.navFaults, t.navOrders];
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{t.skip}</a>
+
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface lg:flex">
+        <div className="px-5 pt-5 pb-3"><Brand href="/app" /></div>
+        <div className="mx-3 rounded-2xl border border-line bg-surface-2 p-3">
+          <div className="truncate font-semibold" title={org?.name ?? ''}>{org?.name}</div>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <RoleBadge role={me.role} label={t.roles[me.role]} />
+            <Link href="/app?new=1" className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium text-brand hover:bg-brand-soft"><ArrowLeftRight className="size-3.5" aria-hidden />{t.switchCompany}</Link>
+          </div>
+        </div>
+        <nav aria-label={t.navMenu} className="mt-4 flex-1 overflow-y-auto px-3">
+          <SideNav items={items} />
+          <p className="mt-6 px-3 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{t.navSoon}</p>
+          <ul className="mt-1 space-y-1" aria-label={t.navSoon}>
+            {soon.map((s) => (
+              <li key={s} className="flex min-h-10 items-center justify-between rounded-xl px-3 text-sm text-ink-3">
+                {s}<span className="badge bg-surface-2 text-[10px] text-ink-3">{t.navSoon}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="border-t border-line p-3">
+          <div className="truncate px-1 text-xs text-ink-3" title={user.email}>{user.email}</div>
+          <div className="mt-2 flex gap-2"><LangToggle /><SignOutButton label={t.signOut} /></div>
+        </div>
+      </aside>
+
+      {/* Phone top bar */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur lg:hidden">
+        <div className="flex h-14 items-center justify-between gap-2 px-4">
+          <Brand href="/app" />
+          <details className="group relative">
+            <summary className="btn btn-sm max-w-[55vw] list-none [&::-webkit-details-marker]:hidden">
+              <span className="truncate">{org?.name}</span><ChevronDown className="size-3.5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="card absolute right-0 z-40 mt-2 w-72 p-3 shadow-lg">
+              <div className="font-semibold">{org?.name}</div>
+              <div className="mt-1"><RoleBadge role={me.role} label={t.roles[me.role]} /></div>
+              <div className="mt-2 truncate text-xs text-ink-3">{user.email}</div>
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+                <Link href="/app?new=1" className="btn btn-sm"><ArrowLeftRight className="size-3.5" aria-hidden />{t.switchCompany}</Link>
+                <LangToggle />
+                <SignOutButton label={t.signOut} />
+              </div>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-12">{children}</main>
+      {items.length > 1 && <BottomNav items={items} label={t.navMenu} />}
+    </div>
+  );
+}

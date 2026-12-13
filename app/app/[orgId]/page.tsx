@@ -1,39 +1,83 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { ArrowRight, Check, Clock, MapPin, Users, UserPlus } from 'lucide-react';
 import { getDict, fill } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
 import { membershipIn, teamOf } from '@/lib/data';
-import { RoleBadge } from '@/components/RoleBadge';
 
+// Company overview. Phase 1: team numbers and a short getting-started list; plant data arrives in phase 2.
 export default async function CompanyHome({ params, searchParams }: { params: Promise<{ orgId: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { orgId } = await params;
   const sp = await searchParams;
   const user = (await currentUser())!;
-  const me = await membershipIn(orgId, user.id);
-  if (!me || me.status !== 'active') notFound();
+  const me = (await membershipIn(orgId, user.id))!; // the layout already returned 404 for non-members
   const { t } = await getDict();
   const supabase = await createClient();
   const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
   const team = await teamOf(orgId);
   const pending = team.filter((m) => m.status === 'pending').length;
+  const members = team.filter((m) => m.status === 'active').length;
+  const owner = me.role === 'owner';
+  const d = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
+  const steps = [
+    { done: true, title: t.stepCompany, lead: org?.name ?? '', href: '' },
+    { done: members > 1, title: t.stepInvite, lead: t.stepInviteLead, href: owner ? `/app/${orgId}/team` : '' },
+    { done: false, title: t.stepPlants, lead: t.stepPlantsLead, href: '', soon: true },
+  ];
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-8">
       {sp.joined && <p className="ok" role="status">{fill(t.joinActive, { org: org?.name ?? '' })}</p>}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-bold">{org?.name}</h1><div className="mt-1 flex items-center gap-2 text-sm text-ink-2">{t.role}: <RoleBadge role={me.role} label={t.roles[me.role]} /></div></div>
-        <Link className="btn btn-sm" href="/app?new=1">{t.switchCompany}</Link>
-      </div>
+      <header className="animate-rise">
+        <p className="text-sm text-ink-3">{t.roles[me.role]}</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{org?.name}</h1>
+      </header>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="card"><div className="text-sm text-ink-2">{t.members}</div><div className="text-3xl font-bold">{team.filter((m) => m.status === 'active').length}</div></div>
-        {me.role === 'owner' && (
-          <Link href={`/app/${orgId}/team`} className="card hover:border-brand">
-            <div className="text-sm text-ink-2">{t.waitingApproval}</div>
-            <div className={`text-3xl font-bold ${pending ? 'text-amber-700' : ''}`}>{pending}</div>
-            <div className="mt-2 text-sm font-semibold text-brand">{t.team} →</div>
+        <div className="card animate-rise flex items-center gap-4 p-6" style={d(60)}>
+          <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"><Users className="size-6" aria-hidden /></span>
+          <div><div className="tabular text-3xl font-semibold">{members}</div><div className="text-sm text-ink-2">{t.members} · {t.activeMembers}</div></div>
+        </div>
+        {owner && (
+          <Link href={`/app/${orgId}/team`} className="card card-hover animate-rise group flex items-center gap-4 p-6" style={d(120)}>
+            <span className={`grid size-12 place-items-center rounded-2xl ${pending ? 'bg-sun-soft text-sun-strong' : 'bg-surface-2 text-ink-3'}`}><Clock className="size-6" aria-hidden /></span>
+            <div className="flex-1"><div className="tabular text-3xl font-semibold">{pending}</div><div className="text-sm text-ink-2">{t.waitingApproval}</div></div>
+            <span className="flex items-center gap-1 text-sm font-semibold text-brand">{t.team}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
           </Link>
         )}
       </div>
-      <p className="notice">{t.phase2}</p>
+
+      {owner && (
+        <section className="card animate-rise p-6" style={d(180)} aria-labelledby="start-h">
+          <h2 id="start-h" className="text-lg font-semibold">{t.getStarted}</h2>
+          <ol className="mt-4 space-y-3">
+            {steps.map((s, i) => {
+              const body = (
+                <>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${s.done ? 'bg-ok-soft text-ok' : 'border border-line-strong text-ink-3'}`}>
+                    {s.done ? <Check className="size-4" aria-label={t.done} /> : i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`flex items-center gap-2 font-medium ${s.done ? 'text-ink-2 line-through decoration-ink-3/40' : ''}`}>
+                      {s.title}{s.soon && <span className="badge bg-surface-2 text-ink-3">{t.navSoon}</span>}
+                    </span>
+                    <span className="mt-0.5 block text-sm text-ink-3">{s.lead}</span>
+                  </span>
+                  {s.href && !s.done && <span className="btn btn-sm btn-primary"><UserPlus className="size-3.5" aria-hidden />{t.stepInvite}</span>}
+                  {s.soon && <MapPin className="size-4 text-ink-3" aria-hidden />}
+                </>
+              );
+              return (
+                <li key={s.title}>
+                  {s.href && !s.done
+                    ? <Link href={s.href} className="flex items-center gap-3 rounded-xl p-2 -m-2 hover:bg-surface-2">{body}</Link>
+                    : <div className="flex items-center gap-3">{body}</div>}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+      {!owner && <p className="notice">{t.phase2}</p>}
     </div>
   );
 }
