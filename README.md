@@ -1,0 +1,39 @@
+# SolarOps
+
+Production app: Next.js 16 + Supabase. It replaces the IndexedDB prototype, which stays as a demo in `bojan09/solar_mc` and is the reference for business rules still to be ported. Phase 1b covers accounts and companies only.
+
+## What works
+- Sign-in: Google, or email link / 6-digit code (`/sign-in`, `/auth/callback`).
+- Create a company (`create_organization` RPC; creator becomes Owner).
+- Join by QR/link (`/join/<token>`) → status *pending* until an Owner approves.
+- Email invitation → joins active on first sign-in with that confirmed address.
+- Owner team page (`/app/<orgId>/team`): approve/reject, change role, remove, create/revoke invitations.
+- Company picker when a person belongs to several companies.
+- Macedonian (default) / English via `lang` cookie.
+
+Authorization lives in Postgres RLS and RPCs (`supabase/migrations`), not in this app.
+
+## Run locally
+```bash
+cp .env.example .env.local   # public URL + publishable key only
+npm ci
+npm run dev                  # http://localhost:3000
+```
+In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
+
+## Layout
+- `app/`, `components/`, `lib/` — Next.js app
+- `supabase/` — migrations, SQL tests, schema docs
+- `docs/BACKEND_PLAN.md` — phased plan (file paths like `js/...` refer to the prototype repo)
+
+## Checks
+```bash
+npx tsc --noEmit && npm run lint && npm run build
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/tenancy.e2e.mjs
+```
+The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — remove its org and users afterwards.
+
+## Deploy (Vercel)
+Vercel project from this repo, framework Next.js, root directory = repo root. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (both public).
+
+Supabase dashboard setup: Auth → URL configuration (Site URL + `https://<domain>/auth/callback`), Google provider, custom SMTP (Resend), and `{{ .Token }}` in the magic-link email template for the code fallback.
