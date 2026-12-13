@@ -1,0 +1,7 @@
+Alarm list (exported 2026-12-10)
+Severity,Alarm Name,Alarm ID,Device Name,ESN,Occurrence Time,Clearance Time
+Critical,Grid loss,2032,INV-01,HW-A1,2026-12-01 09:00:00,-
+Critical,Grid loss,2032,INV-01,HW-A1,2026-12-01 10:00:00,2026-12-01 10:20:00
+Minor,External fan abnormal,2086,AL01-INV02,,2026-12-01 11:00:00,
+Major,High string input voltage,2001,Inverter-X,UNKNOWN-9,2026-12-01 12:00:00,
+Warning,Monitoring unit communication interrupted,61440,AL01-INV02,,bad time,

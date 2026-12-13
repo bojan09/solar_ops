@@ -6,6 +6,9 @@ import { currentUser } from '@/lib/supabase/server';
 import { membershipIn, settingsOf } from '@/lib/data';
 import { SubmitButton } from '@/components/SubmitButton';
 import { updateSettings } from '../ops/actions';
+import { setAutoFault } from '../alarms/actions';
+import { alarmsCopy } from '@/lib/copy/alarms';
+import { ALARM_SEVERITIES } from '@/lib/alarms';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getDict();
@@ -20,6 +23,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
   const { lang } = await getDict();
   const c = opsCopy(lang);
   const s = await settingsOf(orgId);
+  const a = alarmsCopy(lang);
   const n = (k: string, label: string, v: number) => (
     <div><label className="label" htmlFor={`st-${k}`}>{label}</label><input id={`st-${k}`} name={k} inputMode="decimal" required defaultValue={String(v)} className="input tabular" /></div>
   );
@@ -34,6 +38,19 @@ export default async function Settings({ params, searchParams }: { params: Promi
         <p className="font-semibold sm:col-span-3">{c.thresholds}</p>
         {n('medium', c.thMedium, s.thresholds.medium)}{n('high', c.thHigh, s.thresholds.high)}{n('critical', c.thCritical, s.thresholds.critical)}
         <div className="flex justify-end sm:col-span-3"><SubmitButton pending={c.saving} className="btn btn-primary">{c.save}</SubmitButton></div>
+      </form>
+      <form action={setAutoFault} className="card flex flex-col gap-4 p-6">
+        <input type="hidden" name="orgId" value={orgId} />
+        <div><h2 className="text-lg font-semibold">{a.autoTitle}</h2><p className="mt-1 text-sm text-ink-2">{a.autoLead}</p></div>
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className="sr-only">{a.autoTitle}</legend>
+          {ALARM_SEVERITIES.map((lv) => (
+            <label key={lv} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 has-checked:border-brand has-checked:bg-brand-soft/40">
+              <input type="checkbox" name="levels" value={lv} defaultChecked={s.alarmAutoFault.includes(lv)} className="size-4" />{a.severities[lv]}
+            </label>
+          ))}
+        </fieldset>
+        <div className="flex justify-end"><SubmitButton pending={c.saving} className="btn btn-primary">{c.save}</SubmitButton></div>
       </form>
     </div>
   );

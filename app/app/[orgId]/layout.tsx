@@ -25,6 +25,7 @@ export default async function OrgLayout({ children, params }: { children: React.
     { href: base, label: t.navHome, icon: 'home', exact: true },
     { href: `${base}/work-orders`, label: t.navOrders, icon: 'orders' },
     { href: `${base}/faults`, label: t.navFaults, icon: 'faults' },
+    { href: `${base}/alarms`, label: t.navAlarms, icon: 'alarms' },
     { href: `${base}/plants`, label: t.navPlants, icon: 'plants' },
     { href: `${base}/equipment`, label: t.navEquipment, icon: 'equipment' },
     { href: `${base}/contacts`, label: t.navContacts, icon: 'contacts' },

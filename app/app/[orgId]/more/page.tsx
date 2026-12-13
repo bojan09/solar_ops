@@ -15,7 +15,7 @@ export default async function More({ params }: { params: Promise<{ orgId: string
   const { t, lang } = await getDict();
   const c = opsCopy(lang);
   const base = `/app/${orgId}`;
-  const items: [string, string][] = [[`${base}/plants`, t.navPlants], [`${base}/equipment`, t.navEquipment], [`${base}/contacts`, t.navContacts],
+  const items: [string, string][] = [[`${base}/alarms`, t.navAlarms], [`${base}/plants`, t.navPlants], [`${base}/equipment`, t.navEquipment], [`${base}/contacts`, t.navContacts],
     ...(me.role === 'owner' ? [[`${base}/team`, t.navTeam], [`${base}/settings`, c.settings]] as [string, string][] : []), ['/app?new=1', t.switchCompany]];
   return (
     <div className="flex flex-col gap-6">

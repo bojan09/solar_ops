@@ -190,11 +190,49 @@ export async function orderIn(orgId: string, id: string) {
 export async function settingsOf(orgId: string) {
   const supabase = await createClient();
   const { data } = await supabase.from('org_settings').select('*').eq('org_id', orgId).maybeSingle();
-  return { tariff: Number(data?.tariff_mkd_mwh ?? 5500), thresholds: data?.priority_thresholds ?? { medium: 2000, high: 10000, critical: 40000 } };
+  return { tariff: Number(data?.tariff_mkd_mwh ?? 5500), thresholds: data?.priority_thresholds ?? { medium: 2000, high: 10000, critical: 40000 }, alarmAutoFault: data?.alarm_auto_fault ?? ['critical', 'major'] };
 }
 
 // Display names for people (assignees, reporters, timeline actors) of one company.
 export async function peopleOf(orgId: string) {
   const team = await teamOf(orgId);
   return new Map(team.map((m) => [m.userId, m.name || m.email || '—']));
+}
+
+// ── Alarms ───────────────────────────────────────────────────────────────────────────────────────────────────────
+import type { AlarmRow } from '@/lib/database.types';
+export type AlarmListRow = AlarmRow & { plants: { code: string } | null; positions: { code: string } | null; faults: { number: string } | null };
+export const ALARM_PAGE = 50;
+
+// view: review (waiting), active (not cleared, not dismissed), cleared, all.
+export async function alarmsOf(orgId: string, opts: { view?: string; severity?: string; plant?: string; page?: number } = {}) {
+  const supabase = await createClient();
+  let q = supabase.from('alarms').select('*, plants(code), positions(code), faults(number)', { count: 'exact' }).eq('org_id', orgId);
+  const v = opts.view ?? 'review';
+  if (v === 'review') q = q.eq('status', 'review');
+  if (v === 'active') q = q.is('cleared_at', null).neq('status', 'dismissed');
+  if (v === 'cleared') q = q.not('cleared_at', 'is', null);
+  if (opts.severity) q = q.eq('severity', opts.severity as AlarmRow['severity']);
+  if (opts.plant) q = q.eq('plant_id', opts.plant);
+  const page = Math.max(1, opts.page ?? 1);
+  const { data, count } = await q.order('occurred_at', { ascending: false }).range((page - 1) * ALARM_PAGE, page * ALARM_PAGE - 1);
+  return { rows: (data ?? []) as unknown as AlarmListRow[], total: count ?? 0 };
+}
+
+export async function alarmCounts(orgId: string) {
+  const supabase = await createClient();
+  const head = (f: (q: ReturnType<typeof base>) => ReturnType<typeof base>) => f(base()).then((r) => r.count ?? 0);
+  const base = () => supabase.from('alarms').select('id', { count: 'exact', head: true }).eq('org_id', orgId);
+  const [review, active, cleared, all] = await Promise.all([
+    head((q) => q.eq('status', 'review')), head((q) => q.is('cleared_at', null).neq('status', 'dismissed')), head((q) => q.not('cleared_at', 'is', null)), head((q) => q),
+  ]);
+  return { review, active, cleared, all } as Record<string, number>;
+}
+
+// Inverters and devices of a plant (to tie an alarm from an unknown device).
+export async function devicePositions(plantIds: string[]) {
+  if (!plantIds.length) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from('positions').select('id, plant_id, code, name').in('plant_id', plantIds).in('kind', ['inverter', 'device']).is('decommissioned_at', null).order('code').limit(2000);
+  return (data ?? []) as { id: string; plant_id: string; code: string; name: string | null }[];
 }
