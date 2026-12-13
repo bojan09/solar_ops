@@ -8,6 +8,7 @@ import { currentUser } from '@/lib/supabase/server';
 import { faultIn, membershipIn, peopleOf, teamOf } from '@/lib/data';
 import { fmtDateTime } from '@/lib/dates';
 import { SubmitButton } from '@/components/SubmitButton';
+import { Attachments } from '@/components/attachments/Attachments';
 import { CreateOrderForm } from '@/components/ops/CreateOrderForm';
 import { setFaultStatus } from '../../ops/actions';
 
@@ -56,6 +57,7 @@ export default async function FaultPage({ params, searchParams }: { params: Prom
         {f.work_order_id && <p><Link href={`/app/${orgId}/work-orders/${f.work_order_id}`} className="font-semibold text-brand">{f.work_orders?.number} →</Link></p>}
         {f.close_note && <p className="text-sm text-ink-2">{f.close_note}</p>}
       </section>
+      <Attachments orgId={orgId} kind="fault" ownerId={f.id} lang={lang} canUpload={me.role !== 'viewer'} userId={user.id} isOwner={owner} back={self} />
       {owner && open && (
         <>
           <section className="card p-6" aria-labelledby="toorder">

@@ -44,7 +44,7 @@ const mk = {
   panelTitle: 'Одржување на соларни централи, на едно место.',
   panelPoints: ['Опрема со QR код и историја', 'Аларми што стануваат работни налози', 'Изгубена енергија во денари', 'Техничарите се приклучуваат со QR, вие одобрувате'],
   panelNote: 'Податоците се чуваат во Европа, одделени по компанија.',
-  navHome: 'Преглед', navTeam: 'Тим', navMenu: 'Мени', navSoon: 'Наскоро', navPlants: 'Централи', navEquipment: 'Опрема', navContacts: 'Контакти', navSettings: 'Поставки', navMore: 'Повеќе', myWork: 'Моја работа', openFaults: 'Отворени дефекти', activeOrders: 'Активни налози', overdueOrders: 'Задоцнети', reportFault: 'Пријави дефект', navFaults: 'Дефекти', navOrders: 'Работни налози',
+  navHome: 'Преглед', navTeam: 'Тим', navMenu: 'Мени', navSoon: 'Наскоро', navPlants: 'Централи', navEquipment: 'Опрема', navContacts: 'Контакти', navSettings: 'Поставки', navScan: 'Скенирај', navMore: 'Повеќе', myWork: 'Моја работа', openFaults: 'Отворени дефекти', activeOrders: 'Активни налози', overdueOrders: 'Задоцнети', reportFault: 'Пријави дефект', navFaults: 'Дефекти', navOrders: 'Работни налози',
   account: 'Сметка', skip: 'Прескокни до содржината',
   getStarted: 'Први чекори', stepCompany: 'Компанијата е отворена', stepInvite: 'Поканете го тимот', stepInviteLead: 'Покажете QR код на техничарите и одобрете ги.', stepPlants: 'Внесете ги централите', stepPlantsLead: 'Код, назив и локација на мапата. Опремата доаѓа потоа.', done: 'Готово', companiesLead: 'Изберете компанија или отворете нова.', pendingCount: 'чекаат', activeMembers: 'активни',
 };
@@ -93,7 +93,7 @@ const en: Dict = {
   panelTitle: 'Solar plant maintenance, in one place.',
   panelPoints: ['Equipment with QR codes and history', 'Alarms that become work orders', 'Lost energy counted in money', 'Technicians join by QR, you approve'],
   panelNote: 'Data is stored in Europe, separated per company.',
-  navHome: 'Overview', navTeam: 'Team', navMenu: 'Menu', navSoon: 'Soon', navPlants: 'Plants', navEquipment: 'Equipment', navContacts: 'Contacts', navSettings: 'Settings', navMore: 'More', myWork: 'My work', openFaults: 'Open faults', activeOrders: 'Active work orders', overdueOrders: 'Overdue', reportFault: 'Report a fault', navFaults: 'Faults', navOrders: 'Work orders',
+  navHome: 'Overview', navTeam: 'Team', navMenu: 'Menu', navSoon: 'Soon', navPlants: 'Plants', navEquipment: 'Equipment', navContacts: 'Contacts', navSettings: 'Settings', navScan: 'Scan', navMore: 'More', myWork: 'My work', openFaults: 'Open faults', activeOrders: 'Active work orders', overdueOrders: 'Overdue', reportFault: 'Report a fault', navFaults: 'Faults', navOrders: 'Work orders',
   account: 'Account', skip: 'Skip to content',
   getStarted: 'Getting started', stepCompany: 'Company created', stepInvite: 'Invite your team', stepInviteLead: 'Show the QR code to your technicians and approve them.', stepPlants: 'Add your plants', stepPlantsLead: 'Code, name and location on the map. Equipment comes next.', done: 'Done', companiesLead: 'Choose a company or open a new one.', pendingCount: 'waiting', activeMembers: 'active',
 };

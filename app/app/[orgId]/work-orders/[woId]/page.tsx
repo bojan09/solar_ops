@@ -10,6 +10,7 @@ import { membershipIn, orderIn, peopleOf, teamOf } from '@/lib/data';
 import { fmtDate, fmtDateTime, todayIso } from '@/lib/dates';
 import { formatNumber } from '@/lib/format';
 import { SubmitButton } from '@/components/SubmitButton';
+import { Attachments } from '@/components/attachments/Attachments';
 import { woAssign, woComment, woTransition } from '../../ops/actions';
 
 export async function generateMetadata({ params }: { params: Promise<{ orgId: string; woId: string }> }): Promise<Metadata> {
@@ -147,6 +148,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           </section>
         </div>
       </div>
+      <Attachments orgId={orgId} kind="work_order" ownerId={wo.id} lang={lang} canUpload={owner || mine} userId={user.id} isOwner={owner} back={self} />
     </div>
   );
 }

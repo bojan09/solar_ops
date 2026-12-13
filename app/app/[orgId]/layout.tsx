@@ -28,10 +28,11 @@ export default async function OrgLayout({ children, params }: { children: React.
     { href: `${base}/plants`, label: t.navPlants, icon: 'plants' },
     { href: `${base}/equipment`, label: t.navEquipment, icon: 'equipment' },
     { href: `${base}/contacts`, label: t.navContacts, icon: 'contacts' },
+    { href: `${base}/scan`, label: t.navScan, icon: 'scan' },
     ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem, { href: `${base}/settings`, label: t.navSettings, icon: 'settings' } as NavItem] : []),
   ];
   // Phone bottom bar: four main destinations + More (everything else).
-  const bottom: NavItem[] = [...items.slice(0, 4), { href: `${base}/more`, label: t.navMore, icon: 'more' }];
+  const bottom: NavItem[] = [...items.slice(0, 3), { href: `${base}/scan`, label: t.navScan, icon: 'scan' }, { href: `${base}/more`, label: t.navMore, icon: 'more' }];
   const soon: string[] = [];
 
   return (

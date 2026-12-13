@@ -49,10 +49,17 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Import from .xlsx / .csv (incl. FusionSolar device lists): mapping, preview, idempotent chunked save.
 - Contacts: per company, for all or selected plants, emergency first with call buttons.
 
+## Phase 3 (operations in the field)
+- Faults (F-000001) and work orders (WO-000001): report from a position, loss-based priority, SLA due date, assign, accept/start/pause/complete, owner close/cancel, timeline with comments.
+- Settings: tariff, priority thresholds.
+- Photos and PDFs on faults, work orders and equipment units: resized on the phone (max 1600 px JPEG) before upload, private bucket, signed links valid 1 hour.
+- Scan (`/app/<orgId>/scan`): camera QR scan (jsQR) or typed code → equipment unit.
+- Known gap: deleting a company leaves its Storage files; a cleanup job comes with phase 7.
+
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 

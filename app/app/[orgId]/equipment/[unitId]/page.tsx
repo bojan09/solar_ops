@@ -11,6 +11,7 @@ import { membershipIn, unitIn } from '@/lib/data';
 import { CONDITION_TONE, LIFECYCLE_TONE, fieldLabel, typeName } from '@/lib/equipment';
 import { formatNumber } from '@/lib/format';
 import { SubmitButton } from '@/components/SubmitButton';
+import { Attachments } from '@/components/attachments/Attachments';
 import { SpecInputs } from '@/components/equipment/SpecInputs';
 import { PrintButton } from '@/components/equipment/PrintButton';
 import { updateUnit } from '../actions';
@@ -94,6 +95,8 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
           </section>
         </div>
       </div>
+
+      <Attachments orgId={orgId} kind="equipment" ownerId={unit.id} lang={lang} canUpload={me.role !== 'viewer'} userId={user.id} isOwner={owner} back={`${base}/equipment/${unit.id}`} />
 
       <section className="card p-6" aria-labelledby="u-hist">
         <h2 id="u-hist" className="flex items-center gap-2 text-lg font-semibold"><History className="size-5 text-brand" aria-hidden />{c.history}</h2>
