@@ -7,7 +7,14 @@ const PROTECTED = /^\/app(\/|$)/;
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return response;
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    // Misconfigured deploy: fail loudly instead of crashing deeper in a page.
+    console.error('NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set; redeploy after adding them.');
+    return new NextResponse('SolarOps is not configured: Supabase settings are missing on the server.', {
+      status: 503,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
