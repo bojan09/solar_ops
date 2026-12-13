@@ -7,6 +7,7 @@ import { plantsCopy } from '@/lib/copy/plants';
 import { currentUser } from '@/lib/supabase/server';
 import { catalogOf, membershipIn, plantIn, plantStructure } from '@/lib/data';
 import { equipmentCopy } from '@/lib/copy/equipment';
+import { importCopy } from '@/lib/copy/importing';
 import { StructureSection } from '@/components/equipment/StructureSection';
 import { formatNumber } from '@/lib/format';
 import { STATUS_PIN, STATUS_TONE } from '@/lib/plants';
@@ -91,7 +92,7 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
         </section>
       </div>
 
-      <StructureSection c={ec} lang={lang} orgId={orgId} plant={{ id: p.id, code: p.code }} owner={owner} tree={tree} totals={totals} types={types} models={models}
+      <StructureSection importLabel={importCopy(lang).open} c={ec} lang={lang} orgId={orgId} plant={{ id: p.id, code: p.code }} owner={owner} tree={tree} totals={totals} types={types} models={models}
         error={sp.e} generated={sp.generated} />
 
       {owner && (

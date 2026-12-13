@@ -50,6 +50,8 @@ export type Database = {
       remove_equipment: { Args: { p_position: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
       generate_structure: { Args: { p_plant: string; p_blocks: number; p_inverters: number; p_mppts: number; p_strings: number; p_modules: number; p_inverter_kwp?: number; p_module_model?: string }; Returns: number };
       plant_tree: { Args: { p_plant: string }; Returns: TreeRow[] };
+      import_structure: { Args: { p_plant: string; p_rows: Json }; Returns: Json };
+      import_units: { Args: { p_plant: string; p_rows: Json }; Returns: Json };
       plant_totals: { Args: { p_plant: string }; Returns: PlantTotals[] };
     };
     Enums: { [_ in never]: never };

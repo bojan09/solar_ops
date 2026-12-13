@@ -1,7 +1,7 @@
 // Plant page: structure totals + tree (blocks → inverters, devices) with the unit installed in each position.
 // Strings and panels are shown as counts; the inverter page lists them.
 import Link from 'next/link';
-import { Boxes, ChevronRight, Cpu, Gauge, Layers, PlugZap, Sun } from 'lucide-react';
+import { Boxes, ChevronRight, Cpu, FileSpreadsheet, Gauge, Layers, PlugZap, Sun } from 'lucide-react';
 import { fill, type Lang } from '@/lib/i18n';
 import { formatNumber } from '@/lib/format';
 import { CONDITION_DOT, typeName } from '@/lib/equipment';
@@ -10,9 +10,9 @@ import type { EquipmentTypeRow, ModelRow, PlantTotals, TreeRow } from '@/lib/dat
 import { GenerateForm } from './GenerateForm';
 import { AddPositionForm } from './AddPositionForm';
 
-type Props = { c: EquipmentCopy; lang: Lang; orgId: string; plant: { id: string; code: string }; owner: boolean; tree: TreeRow[]; totals: PlantTotals | null; types: EquipmentTypeRow[]; models: ModelRow[]; ok?: string; error?: string; generated?: string };
+type Props = { importLabel: string; c: EquipmentCopy; lang: Lang; orgId: string; plant: { id: string; code: string }; owner: boolean; tree: TreeRow[]; totals: PlantTotals | null; types: EquipmentTypeRow[]; models: ModelRow[]; ok?: string; error?: string; generated?: string };
 
-export function StructureSection({ c, lang, orgId, plant, owner, tree, totals, types, models, error, generated }: Props) {
+export function StructureSection({ importLabel, c, lang, orgId, plant, owner, tree, totals, types, models, error, generated }: Props) {
   const base = `/app/${orgId}`;
   const back = `${base}/plants/${plant.id}#structure`;
   const blocks = tree.filter((r) => r.kind === 'block');
@@ -41,9 +41,12 @@ export function StructureSection({ c, lang, orgId, plant, owner, tree, totals, t
 
   return (
     <section id="structure" className="scroll-mt-20 space-y-4" aria-labelledby="structure-h">
-      <div>
-        <h2 id="structure-h" className="text-xl font-semibold">{c.structure}</h2>
-        <p className="mt-1 text-sm text-ink-2">{c.structureLead}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="structure-h" className="text-xl font-semibold">{c.structure}</h2>
+          <p className="mt-1 text-sm text-ink-2">{c.structureLead}</p>
+        </div>
+        {owner && <Link href={`${base}/plants/${plant.id}/import`} className="btn"><FileSpreadsheet className="size-4" aria-hidden />{importLabel}</Link>}
       </div>
       {generated && <p className="ok" role="status">{fill(c.generated, { n: generated })}</p>}
       {error && <p className="error" role="alert">{c.err[error] ?? c.err.generic}</p>}
