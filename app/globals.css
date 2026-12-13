@@ -203,3 +203,11 @@ body { background: var(--page); color: var(--ink); }
   .js-reveal [data-reveal] { opacity: 1; transform: none; }
   .shimmer::after { display: none; }
 }
+
+/* Map pins (Leaflet div icons). */
+.so-pin { background: none; border: 0; }
+.so-pin-dot { position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 9999px; background: var(--c); border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.35); }
+.so-pin-label { position: absolute; left: 24px; top: 2px; white-space: nowrap; font: 600 11px/1 var(--font-onest), system-ui, sans-serif; color: #0b1324; background: rgb(255 255 255 / 0.92); border-radius: 6px; padding: 4px 6px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.leaflet-container { font-family: var(--font-onest), system-ui, sans-serif; }
+.leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.45; }
+.leaflet-popup-content a.so-pop-link { font-weight: 600; color: #0369a1; }

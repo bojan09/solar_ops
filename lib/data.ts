@@ -38,3 +38,17 @@ export async function invitationsOf(orgId: string) {
   const now = Date.now();
   return (data ?? []).map((i) => ({ ...i, expired: new Date(i.expires_at).getTime() < now }));
 }
+
+// ── Plants ───────────────────────────────────────────────────────────────────────────────────────────────────────
+export async function plantsOf(orgId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from('plants').select('*').eq('org_id', orgId).order('code');
+  return data ?? [];
+}
+
+export async function plantIn(orgId: string, plantId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(plantId)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from('plants').select('*').eq('org_id', orgId).eq('id', plantId).maybeSingle();
+  return data;
+}

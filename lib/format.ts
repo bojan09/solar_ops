@@ -2,10 +2,13 @@
 // Intl's 'mk-MK' data is missing in some browsers and falls back to English separators, which breaks hydration.
 import type { Lang } from '@/lib/i18n';
 
-export function formatNumber(n: number, lang: Lang, decimals = 0): string {
-  const [int, frac] = Math.abs(n).toFixed(decimals).split('.');
+// decimals: fixed number of decimals, or 'auto' = up to 2, trailing zeros dropped (2400 → "2.400", 2400.5 → "2.400,5").
+export function formatNumber(n: number, lang: Lang, decimals: number | 'auto' = 'auto'): string {
+  const d = decimals === 'auto' ? 2 : decimals;
+  let [int, frac = ''] = Math.abs(n).toFixed(d).split('.');
+  if (decimals === 'auto') frac = frac.replace(/0+$/, '');
   const group = lang === 'mk' ? '.' : ',';
   const dec = lang === 'mk' ? ',' : '.';
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, group);
-  return `${n < 0 ? '−' : ''}${grouped}${frac ? dec + frac : ''}`;
+  int = int.replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  return `${n < 0 ? '−' : ''}${int}${frac ? dec + frac : ''}`;
 }

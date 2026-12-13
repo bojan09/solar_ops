@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Clock, MapPin, Users, UserPlus } from 'lucide-react';
 import { getDict, fill } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
-import { membershipIn, teamOf } from '@/lib/data';
+import { membershipIn, plantsOf, teamOf } from '@/lib/data';
 
 // Company overview. Phase 1: team numbers and a short getting-started list; plant data arrives in phase 2.
 export default async function CompanyHome({ params, searchParams }: { params: Promise<{ orgId: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -13,15 +13,15 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
   const { t } = await getDict();
   const supabase = await createClient();
   const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
-  const team = await teamOf(orgId);
+  const [team, plants] = await Promise.all([teamOf(orgId), plantsOf(orgId)]);
   const pending = team.filter((m) => m.status === 'pending').length;
   const members = team.filter((m) => m.status === 'active').length;
   const owner = me.role === 'owner';
   const d = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
   const steps = [
-    { done: true, title: t.stepCompany, lead: org?.name ?? '', href: '' },
-    { done: members > 1, title: t.stepInvite, lead: t.stepInviteLead, href: owner ? `/app/${orgId}/team` : '' },
-    { done: false, title: t.stepPlants, lead: t.stepPlantsLead, href: '', soon: true },
+    { done: true, title: t.stepCompany, lead: org?.name ?? '', href: '', cta: '' },
+    { done: members > 1, title: t.stepInvite, lead: t.stepInviteLead, href: owner ? `/app/${orgId}/team` : '', cta: t.stepInvite },
+    { done: plants.length > 0, title: t.stepPlants, lead: t.stepPlantsLead, href: `/app/${orgId}/plants/new`, cta: t.stepPlants },
   ];
 
   return (
@@ -32,7 +32,12 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{org?.name}</h1>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Link href={`/app/${orgId}/plants`} className="card card-hover animate-rise group flex items-center gap-4 p-6" style={d(30)}>
+          <span className="grid size-12 place-items-center rounded-2xl bg-sun-soft text-sun-strong"><MapPin className="size-6" aria-hidden /></span>
+          <div className="flex-1"><div className="tabular text-3xl font-semibold">{plants.length}</div><div className="text-sm text-ink-2">{t.navPlants}</div></div>
+          <ArrowRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
         <div className="card animate-rise flex items-center gap-4 p-6" style={d(60)}>
           <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"><Users className="size-6" aria-hidden /></span>
           <div><div className="tabular text-3xl font-semibold">{members}</div><div className="text-sm text-ink-2">{t.members} · {t.activeMembers}</div></div>
@@ -58,12 +63,11 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={`flex items-center gap-2 font-medium ${s.done ? 'text-ink-2 line-through decoration-ink-3/40' : ''}`}>
-                      {s.title}{s.soon && <span className="badge bg-surface-2 text-ink-3">{t.navSoon}</span>}
+                      {s.title}
                     </span>
                     <span className="mt-0.5 block text-sm text-ink-3">{s.lead}</span>
                   </span>
-                  {s.href && !s.done && <span className="btn btn-sm btn-primary"><UserPlus className="size-3.5" aria-hidden />{t.stepInvite}</span>}
-                  {s.soon && <MapPin className="size-4 text-ink-3" aria-hidden />}
+                  {s.href && !s.done && <span className="btn btn-sm btn-primary hidden sm:inline-flex">{i === 1 ? <UserPlus className="size-3.5" aria-hidden /> : <MapPin className="size-3.5" aria-hidden />}{s.cta}</span>}
                 </>
               );
               return (

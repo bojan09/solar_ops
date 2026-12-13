@@ -23,6 +23,12 @@ export type Database = {
         Update: { created_at?: string; created_by?: string; id?: string; name?: string };
         Relationships: [];
       };
+      plants: {
+        Row: PlantRow;
+        Insert: Partial<PlantRow> & { org_id: string; code: string; name: string };
+        Update: Partial<PlantRow>;
+        Relationships: [{ foreignKeyName: 'plants_org_id_fkey'; columns: ['org_id']; isOneToOne: false; referencedRelation: 'organizations'; referencedColumns: ['id'] }];
+      };
       profiles: {
         Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string };
         Insert: { created_at?: string; email?: string | null; full_name?: string | null; id: string; phone?: string | null; updated_at?: string };
@@ -39,6 +45,15 @@ export type Database = {
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };
+};
+
+// Hand-maintained row types (kept identical to the generated shapes; numeric columns arrive as numbers).
+export type PlantRow = {
+  id: string; org_id: string; code: string; name: string; status: string;
+  city: string | null; address: string | null; lat: number | null; lng: number | null; commissioned_on: string | null;
+  mounting: string | null; dc_kwp: number | null; ac_kw: number | null; export_limit_kw: number | null;
+  grid_point: string | null; voltage_level: string | null; dso: string | null; description: string | null;
+  created_at: string; created_by: string | null; updated_at: string; updated_by: string | null;
 };
 
 export type Role = 'owner' | 'technician' | 'viewer';

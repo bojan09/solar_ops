@@ -20,7 +20,7 @@ const mk = {
   open: 'Отвори', role: 'Улога', roles: { owner: 'Сопственик', technician: 'Техничар', viewer: 'Набљудувач' },
   statuses: { pending: 'Чека одобрување', active: 'Активен', removed: 'Отстранет' },
   companyHome: 'Почетна', team: 'Тим и покани', switchCompany: 'Промени компанија',
-  phase2: 'Централите, опремата, дефектите и налозите доаѓаат во следната фаза. Засега: тим, покани и одобрувања.',
+  phase2: 'Опремата, дефектите и налозите доаѓаат наскоро. Централите веќе можете да ги разгледате.',
   members: 'Членови', waitingApproval: 'Чекаат одобрување', approve: 'Одобри', reject: 'Одбиј', remove: 'Отстрани', makeRole: 'Улога',
   noPending: 'Нема барања што чекаат.', you: 'вие', joined: 'Придружен', viaLink: 'преку QR/линк', viaEmail: 'преку е-пошта', viaCreated: 'основач',
   invites: 'Покани', newLink: 'Нов QR / линк за придружување', newLinkLead: 'Покажете го QR кодот на вработените или испратете им го линкот. Кој ќе се придружи, чека ваше одобрување.',
@@ -46,7 +46,7 @@ const mk = {
   panelNote: 'Податоците се чуваат во Европа, одделени по компанија.',
   navHome: 'Преглед', navTeam: 'Тим', navMenu: 'Мени', navSoon: 'Наскоро', navPlants: 'Централи', navEquipment: 'Опрема', navFaults: 'Дефекти', navOrders: 'Работни налози',
   account: 'Сметка', skip: 'Прескокни до содржината',
-  getStarted: 'Први чекори', stepCompany: 'Компанијата е отворена', stepInvite: 'Поканете го тимот', stepInviteLead: 'Покажете QR код на техничарите и одобрете ги.', stepPlants: 'Внесете ги централите', stepPlantsLead: 'Рачно или увоз од Excel и FusionSolar – доаѓа во следната фаза.', done: 'Готово', companiesLead: 'Изберете компанија или отворете нова.', pendingCount: 'чекаат', activeMembers: 'активни',
+  getStarted: 'Први чекори', stepCompany: 'Компанијата е отворена', stepInvite: 'Поканете го тимот', stepInviteLead: 'Покажете QR код на техничарите и одобрете ги.', stepPlants: 'Внесете ги централите', stepPlantsLead: 'Код, назив и локација на мапата. Опремата доаѓа потоа.', done: 'Готово', companiesLead: 'Изберете компанија или отворете нова.', pendingCount: 'чекаат', activeMembers: 'активни',
 };
 export type Dict = typeof mk;
 
@@ -69,7 +69,7 @@ const en: Dict = {
   open: 'Open', role: 'Role', roles: { owner: 'Owner', technician: 'Technician', viewer: 'Viewer' },
   statuses: { pending: 'Waiting for approval', active: 'Active', removed: 'Removed' },
   companyHome: 'Home', team: 'Team and invitations', switchCompany: 'Switch company',
-  phase2: 'Plants, equipment, faults and work orders come in the next phase. For now: team, invitations and approvals.',
+  phase2: 'Equipment, faults and work orders are coming soon. You can already browse the plants.',
   members: 'Members', waitingApproval: 'Waiting for approval', approve: 'Approve', reject: 'Reject', remove: 'Remove', makeRole: 'Role',
   noPending: 'No requests waiting.', you: 'you', joined: 'Joined', viaLink: 'via QR/link', viaEmail: 'via email', viaCreated: 'founder',
   invites: 'Invitations', newLink: 'New QR / join link', newLinkLead: 'Show the QR code to your staff or send them the link. Whoever joins waits for your approval.',
@@ -95,7 +95,7 @@ const en: Dict = {
   panelNote: 'Data is stored in Europe, separated per company.',
   navHome: 'Overview', navTeam: 'Team', navMenu: 'Menu', navSoon: 'Soon', navPlants: 'Plants', navEquipment: 'Equipment', navFaults: 'Faults', navOrders: 'Work orders',
   account: 'Account', skip: 'Skip to content',
-  getStarted: 'Getting started', stepCompany: 'Company created', stepInvite: 'Invite your team', stepInviteLead: 'Show the QR code to your technicians and approve them.', stepPlants: 'Add your plants', stepPlantsLead: 'By hand or import from Excel and FusionSolar – coming in the next phase.', done: 'Done', companiesLead: 'Choose a company or open a new one.', pendingCount: 'waiting', activeMembers: 'active',
+  getStarted: 'Getting started', stepCompany: 'Company created', stepInvite: 'Invite your team', stepInviteLead: 'Show the QR code to your technicians and approve them.', stepPlants: 'Add your plants', stepPlantsLead: 'Code, name and location on the map. Equipment comes next.', done: 'Done', companiesLead: 'Choose a company or open a new one.', pendingCount: 'waiting', activeMembers: 'active',
 };
 
 export type Lang = 'mk' | 'en';
