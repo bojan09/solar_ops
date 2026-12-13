@@ -5,7 +5,9 @@ import { ArrowLeft, Navigation, Pencil, Trash2 } from 'lucide-react';
 import { getDict, fill } from '@/lib/i18n';
 import { plantsCopy } from '@/lib/copy/plants';
 import { currentUser } from '@/lib/supabase/server';
-import { membershipIn, plantIn } from '@/lib/data';
+import { catalogOf, membershipIn, plantIn, plantStructure } from '@/lib/data';
+import { equipmentCopy } from '@/lib/copy/equipment';
+import { StructureSection } from '@/components/equipment/StructureSection';
 import { formatNumber } from '@/lib/format';
 import { STATUS_PIN, STATUS_TONE } from '@/lib/plants';
 import { directionsUrl } from '@/lib/geo';
@@ -28,7 +30,9 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
   if (!p) notFound();
   const { lang } = await getDict();
   const c = plantsCopy(lang);
+  const ec = equipmentCopy(lang);
   const owner = me.role === 'owner';
+  const [{ tree, totals }, { types, models }] = await Promise.all([plantStructure(p.id), catalogOf(orgId)]);
   const base = `/app/${orgId}/plants`;
   const loc = p.lat != null && p.lng != null ? { lat: Number(p.lat), lng: Number(p.lng) } : null;
   const date = (d: string | null) => (d ? new Intl.DateTimeFormat(lang === 'mk' ? 'mk-MK' : 'en-GB', { dateStyle: 'medium', timeZone: 'Europe/Skopje' }).format(new Date(d)) : c.notSet);
@@ -44,6 +48,7 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
     <div className="flex flex-col gap-6">
       {sp.created && <p className="ok" role="status">{c.created}</p>}
       {sp.saved && <p className="ok" role="status">{c.saved}</p>}
+      {sp.ok && sp.ok in ec && <p className="ok" role="status">{ec[sp.ok as 'saved']}</p>}
       <Link href={base} className="inline-flex min-h-9 w-fit items-center gap-1.5 text-sm font-medium text-brand"><ArrowLeft className="size-4" aria-hidden />{c.detail.back}</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -86,7 +91,8 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
         </section>
       </div>
 
-      <p className="notice">{c.detail.structureSoon}</p>
+      <StructureSection c={ec} lang={lang} orgId={orgId} plant={{ id: p.id, code: p.code }} owner={owner} tree={tree} totals={totals} types={types} models={models}
+        error={sp.e} generated={sp.generated} />
 
       {owner && (
         <details id="delete" className="card group p-0" open={!!sp.error}>

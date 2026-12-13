@@ -24,9 +24,10 @@ export default async function OrgLayout({ children, params }: { children: React.
   const items: NavItem[] = [
     { href: base, label: t.navHome, icon: 'home', exact: true },
     { href: `${base}/plants`, label: t.navPlants, icon: 'plants' },
+    { href: `${base}/equipment`, label: t.navEquipment, icon: 'equipment' },
     ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem] : []),
   ];
-  const soon = [t.navEquipment, t.navFaults, t.navOrders];
+  const soon = [t.navFaults, t.navOrders];
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">

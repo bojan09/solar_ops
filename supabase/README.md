@@ -8,9 +8,11 @@ Migrations in `migrations/` are applied to the project in order; file names matc
 | 20261211114907 tenancy_fk_indexes | Indexes on foreign keys to auth.users |
 | 20261211115715 pending_org_name_and_profile_email | Applicants waiting for approval see the company name; profiles keep the account email (read-only copy, synced) so Owners recognise applicants |
 | 20261213133637 plants | Plants per company (code unique per company, status, location, design capacity, grid data). Members read; Owner writes. Row stamps (`private.stamp_row`) set created/updated by and keep the company fixed |
+| 20261213135755 equipment | Equipment types (9 standard, shared read-only + company types), models, structure positions (block → inverter → MPPT → string → panel, devices; placement rules in a trigger), units, installation history (one open row per position and unit). Functions: `install_equipment` (install / swap / move), `remove_equipment`, `generate_structure` |
+| 20261213140622 structure_reads | `plant_tree` (blocks, inverters, devices with counts and the unit installed now) and `plant_totals` (counts, DC kWp from structure, AC kW from installed inverters); ~130 ms on a 6 000-position plant |
 
 ## Tests
-`tests/tenancy_core.test.sql` checks access rules with fictitious users. Run it inside a transaction and roll back:
+`tests/*.test.sql` (tenancy_core, plants, equipment) check access rules with fictitious users. Run it inside a transaction and roll back:
 `begin; <file contents>; rollback;` (SQL editor or MCP `execute_sql`). It raises an exception on the first failed rule.
 
 ## Functions the app calls (RPC, signed-in users only)

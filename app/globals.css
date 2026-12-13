@@ -211,3 +211,10 @@ body { background: var(--page); color: var(--ink); }
 .leaflet-container { font-family: var(--font-onest), system-ui, sans-serif; }
 .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.45; }
 .leaflet-popup-content a.so-pop-link { font-weight: 600; color: #0369a1; }
+
+/* Printing (QR labels, pages): drop navigation chrome. */
+@media print {
+  aside, header, nav, details, form, .print\:hidden { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border-color: #ddd; }
+}

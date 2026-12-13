@@ -52,3 +52,75 @@ export async function plantIn(orgId: string, plantId: string) {
   const { data } = await supabase.from('plants').select('*').eq('org_id', orgId).eq('id', plantId).maybeSingle();
   return data;
 }
+
+// ── Structure, catalogue, equipment ─────────────────────────────────────────────────────────────────────────────
+import type { EquipmentTypeRow, ModelRow, PositionRow, TreeRow, PlantTotals, EquipmentRow, InstallationRow } from '@/lib/database.types';
+
+export async function catalogOf(orgId: string) {
+  const supabase = await createClient();
+  const [{ data: types }, { data: models }] = await Promise.all([
+    supabase.from('equipment_types').select('*').or(`org_id.is.null,org_id.eq.${orgId}`).order('org_id', { nullsFirst: true }).order('name'),
+    supabase.from('equipment_models').select('*').eq('org_id', orgId).order('manufacturer').order('model'),
+  ]);
+  return { types: (types ?? []) as EquipmentTypeRow[], models: (models ?? []) as ModelRow[] };
+}
+
+export async function plantStructure(plantId: string) {
+  const supabase = await createClient();
+  const [{ data: tree }, { data: totals }] = await Promise.all([
+    supabase.rpc('plant_tree', { p_plant: plantId }),
+    supabase.rpc('plant_totals', { p_plant: plantId }),
+  ]);
+  return { tree: (tree ?? []) as TreeRow[], totals: ((totals ?? [])[0] ?? null) as PlantTotals | null };
+}
+
+export async function positionIn(orgId: string, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: pos } = await supabase.from('positions').select('*').eq('org_id', orgId).eq('id', id).maybeSingle();
+  if (!pos) return null;
+  // Path: walk up the (shallow, ≤ 5 levels) tree.
+  const path: PositionRow[] = [];
+  let parent = pos.parent_id;
+  while (parent && path.length < 6) {
+    const { data: p } = await supabase.from('positions').select('*').eq('id', parent).maybeSingle();
+    if (!p) break;
+    path.unshift(p as PositionRow);
+    parent = p.parent_id;
+  }
+  const [{ data: plant }, { data: children }, { data: history }] = await Promise.all([
+    supabase.from('plants').select('id, code, name').eq('id', pos.plant_id).maybeSingle(),
+    supabase.from('positions').select('*').eq('parent_id', id).order('sort_key').order('code').limit(1000),
+    supabase.from('installations').select('*, equipment(id, serial, asset_code, condition, lifecycle, equipment_models(manufacturer, model))').eq('position_id', id).order('installed_at', { ascending: false }).limit(100),
+  ]);
+  return { pos: pos as PositionRow, path, plant, children: (children ?? []) as PositionRow[], history: (history ?? []) as unknown as HistoryRow[] };
+}
+export type HistoryRow = InstallationRow & { equipment: { id: string; serial: string | null; asset_code: string | null; condition: string; lifecycle: string; equipment_models: { manufacturer: string; model: string } | null } | null };
+
+export type UnitListRow = EquipmentRow & { equipment_models: { manufacturer: string; model: string; type_id: string } | null; installations: { position_id: string; removed_at: string | null; positions: { code: string; plant_id: string } | null }[] };
+
+export async function unitsOf(orgId: string, opts: { q?: string; type?: string; lifecycle?: string; page?: number; size?: number; free?: boolean }) {
+  const supabase = await createClient();
+  const size = opts.size ?? 50; const page = Math.max(1, opts.page ?? 1);
+  let query = supabase.from('equipment')
+    .select('*, equipment_models!inner(manufacturer, model, type_id), installations(position_id, removed_at, positions(code, plant_id))', { count: 'exact' })
+    .eq('org_id', orgId).is('installations.removed_at', null);
+  if (opts.type) query = query.eq('equipment_models.type_id', opts.type);
+  if (opts.lifecycle) query = query.eq('lifecycle', opts.lifecycle);
+  if (opts.free) query = query.in('lifecycle', ['registered', 'removed']);
+  if (opts.q) {
+    const q = opts.q.replace(/[,%()*]/g, ' ').trim();
+    if (q) query = query.or(`serial.ilike.%${q}%,asset_code.ilike.%${q}%`);
+  }
+  const { data, count } = await query.order('created_at', { ascending: false }).range((page - 1) * size, page * size - 1);
+  return { rows: (data ?? []) as unknown as UnitListRow[], count: count ?? 0, page, size };
+}
+
+export async function unitIn(orgId: string, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: unit } = await supabase.from('equipment').select('*, equipment_models(*, equipment_types(*))').eq('org_id', orgId).eq('id', id).maybeSingle();
+  if (!unit) return null;
+  const { data: history } = await supabase.from('installations').select('*, positions(id, code, kind, plant_id, plants(code, name))').eq('equipment_id', id).order('installed_at', { ascending: false }).limit(100);
+  return { unit: unit as unknown as EquipmentRow & { equipment_models: ModelRow & { equipment_types: EquipmentTypeRow } }, history: (history ?? []) as unknown as (InstallationRow & { positions: { id: string; code: string; kind: string; plant_id: string; plants: { code: string; name: string } | null } | null })[] };
+}

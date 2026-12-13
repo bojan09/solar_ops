@@ -29,6 +29,11 @@ export type Database = {
         Update: Partial<PlantRow>;
         Relationships: [{ foreignKeyName: 'plants_org_id_fkey'; columns: ['org_id']; isOneToOne: false; referencedRelation: 'organizations'; referencedColumns: ['id'] }];
       };
+      equipment_types: { Row: EquipmentTypeRow; Insert: Partial<EquipmentTypeRow> & { name: string; category: string; prefix: string; position_kind: string }; Update: Partial<EquipmentTypeRow>; Relationships: [] };
+      equipment_models: { Row: ModelRow; Insert: Partial<ModelRow> & { org_id: string; type_id: string; manufacturer: string; model: string }; Update: Partial<ModelRow>; Relationships: [] };
+      positions: { Row: PositionRow; Insert: Partial<PositionRow> & { org_id: string; plant_id: string; kind: string; code: string }; Update: Partial<PositionRow>; Relationships: [] };
+      equipment: { Row: EquipmentRow; Insert: Partial<EquipmentRow> & { org_id: string; model_id: string }; Update: Partial<EquipmentRow>; Relationships: [] };
+      installations: { Row: InstallationRow; Insert: Partial<InstallationRow> & { org_id: string; equipment_id: string; position_id: string }; Update: Partial<InstallationRow>; Relationships: [] };
       profiles: {
         Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string };
         Insert: { created_at?: string; email?: string | null; full_name?: string | null; id: string; phone?: string | null; updated_at?: string };
@@ -41,6 +46,11 @@ export type Database = {
       accept_invitation: { Args: { p_token: string }; Returns: { org_id: string; org_name: string; role: string; status: string }[] };
       create_invitation: { Args: { p_days?: number; p_email?: string; p_kind: string; p_max_uses?: number; p_org: string; p_role: string }; Returns: { expires_at: string; invitation_id: string; token: string }[] };
       create_organization: { Args: { p_name: string }; Returns: { org_id: string; org_name: string }[] };
+      install_equipment: { Args: { p_position: string; p_equipment: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
+      remove_equipment: { Args: { p_position: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
+      generate_structure: { Args: { p_plant: string; p_blocks: number; p_inverters: number; p_mppts: number; p_strings: number; p_modules: number; p_inverter_kwp?: number; p_module_model?: string }; Returns: number };
+      plant_tree: { Args: { p_plant: string }; Returns: TreeRow[] };
+      plant_totals: { Args: { p_plant: string }; Returns: PlantTotals[] };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
@@ -55,6 +65,16 @@ export type PlantRow = {
   grid_point: string | null; voltage_level: string | null; dso: string | null; description: string | null;
   created_at: string; created_by: string | null; updated_at: string; updated_by: string | null;
 };
+
+type Stamps = { created_at: string; created_by: string | null; updated_at: string; updated_by: string | null };
+export type FieldDef = { key: string; label: string; labelEn?: string; type: 'number' | 'text' | 'select' | 'date'; unit?: string; options?: string[]; required?: boolean; scope: 'model' | 'unit' };
+export type EquipmentTypeRow = Stamps & { id: string; org_id: string | null; key: string | null; name: string; name_en: string | null; category: string; prefix: string; position_kind: string; fields: FieldDef[] };
+export type ModelRow = Stamps & { id: string; org_id: string; type_id: string; manufacturer: string; model: string; specs: Record<string, string | number | null>; warranty_years: number | null; notes: string | null };
+export type PositionRow = Stamps & { id: string; org_id: string; plant_id: string; parent_id: string | null; kind: string; code: string; name: string | null; type_id: string | null; design_model_id: string | null; module_count: number | null; dc_kwp: number | null; sort_key: number; notes: string | null; decommissioned_at: string | null };
+export type EquipmentRow = Stamps & { id: string; org_id: string; model_id: string; serial: string | null; asset_code: string | null; condition: string; lifecycle: string; purchase_date: string | null; commissioned_on: string | null; warranty_until: string | null; specs: Record<string, string | number | null>; notes: string | null };
+export type InstallationRow = Stamps & { id: string; org_id: string; equipment_id: string; position_id: string; installed_at: string; removed_at: string | null; reason: string; end_reason: string | null; notes: string | null };
+export type TreeRow = { id: string; parent_id: string | null; kind: string; code: string; name: string | null; type_id: string | null; dc_kwp: number | null; decommissioned_at: string | null; mppts: number; strings: number; modules: number; equipment_id: string | null; serial: string | null; manufacturer: string | null; model: string | null; condition: string | null };
+export type PlantTotals = { blocks: number; inverters: number; mppts: number; strings: number; modules: number; devices: number; installed: number; empty_inverters: number; dc_kwp: number; ac_kw: number };
 
 export type Role = 'owner' | 'technician' | 'viewer';
 export type MembershipStatus = 'pending' | 'active' | 'removed';

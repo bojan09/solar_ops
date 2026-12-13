@@ -107,4 +107,4 @@ export async function getDict(): Promise<{ t: Dict; lang: Lang }> {
   const lang = await getLang();
   return { t: lang === 'en' ? en : mk, lang };
 }
-export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+export { fill } from './fill';

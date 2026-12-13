@@ -9,7 +9,9 @@ export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; e
 
 function useActive() {
   const path = usePathname();
-  return (i: NavItem) => (i.exact ? path === i.href : path === i.href || path.startsWith(i.href + '/'));
+  // Catalogue and positions belong to the equipment / plants sections.
+  const p = path.replace(/\/catalog(\/|$)/, '/equipment$1').replace(/\/positions\//, '/plants/');
+  return (i: NavItem) => (i.exact ? p === i.href : p === i.href || p.startsWith(i.href + '/'));
 }
 
 export function SideNav({ items }: { items: NavItem[] }) {
