@@ -7,6 +7,7 @@ import { membershipIn } from '@/lib/data';
 import { LangToggle } from '@/components/LangToggle';
 import { SignOutButton } from '@/components/shell/SignOutButton';
 import { fieldCopy } from '@/lib/copy/field';
+import { accountCopy } from '@/lib/copy/account';
 
 // Phone: everything that does not fit in the bottom bar.
 export default async function More({ params }: { params: Promise<{ orgId: string }> }) {
@@ -17,7 +18,7 @@ export default async function More({ params }: { params: Promise<{ orgId: string
   const c = opsCopy(lang);
   const base = `/app/${orgId}`;
   const items: [string, string][] = [...(me.role !== 'viewer' ? [[`${base}/field`, t.navField]] as [string, string][] : []), [`${base}/alarms`, t.navAlarms], [`${base}/production`, t.navProduction], [`${base}/deadlines`, t.navDeadlines], [`${base}/plants`, t.navPlants], [`${base}/equipment`, t.navEquipment], [`${base}/contacts`, t.navContacts],
-    ...(me.role === 'owner' ? [[`${base}/team`, t.navTeam], [`${base}/settings`, c.settings]] as [string, string][] : []), ['/app?new=1', t.switchCompany]];
+    ...(me.role === 'owner' ? [[`${base}/team`, t.navTeam], [`${base}/settings`, c.settings]] as [string, string][] : []), ['/app/account', accountCopy(lang).account], ['/app?new=1', t.switchCompany]];
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-semibold tracking-tight">{c.more}</h1>

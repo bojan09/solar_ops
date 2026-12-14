@@ -59,6 +59,9 @@ export type Database = {
       create_organization: { Args: { p_name: string }; Returns: { org_id: string; org_name: string }[] };
       install_equipment: { Args: { p_position: string; p_equipment: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
       remove_equipment: { Args: { p_position: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
+      log_client_error: { Args: { p_kind: string; p_message: string; p_url?: string | null; p_stack?: string | null; p_ua?: string | null; p_release?: string | null }; Returns: undefined };
+      delete_organization: { Args: { p_org: string; p_confirm: string }; Returns: undefined };
+      delete_my_account: { Args: { p_confirm: string }; Returns: undefined };
       save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_ua?: string | null }; Returns: undefined };
       delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       vapid_public_key: { Args: Record<string, never>; Returns: string | null };

@@ -9,6 +9,7 @@ import { SignOutButton } from '@/components/shell/SignOutButton';
 import { fieldCopy } from '@/lib/copy/field';
 import { notifyCopy } from '@/lib/copy/notify';
 import { Bell } from '@/components/notify/Bell';
+import { ErrorReporter } from '@/components/ErrorReporter';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
 import { membershipIn, unreadCount } from '@/lib/data';
@@ -74,7 +75,7 @@ export default async function OrgLayout({ children, params }: { children: React.
           </ul>
         </nav>
         <div className="border-t border-line p-3">
-          <div className="truncate px-1 text-xs text-ink-3" title={user.email}>{user.email}</div>
+          <Link href="/app/account" className="block truncate px-1 text-xs text-ink-3 hover:text-brand" title={user.email}>{user.email}</Link>
           <div className="mt-2 flex gap-2"><LangToggle /><SignOutButton label={t.signOut} pendingWarning={fieldCopy(lang).signOutPending} /></div>
         </div>
       </aside>
@@ -92,7 +93,7 @@ export default async function OrgLayout({ children, params }: { children: React.
             <div className="card absolute right-0 z-40 mt-2 w-72 p-3 shadow-lg">
               <div className="font-semibold">{org?.name}</div>
               <div className="mt-1"><RoleBadge role={me.role} label={t.roles[me.role]} /></div>
-              <div className="mt-2 truncate text-xs text-ink-3">{user.email}</div>
+              <Link href="/app/account" className="mt-2 block truncate text-xs text-ink-3 hover:text-brand">{user.email}</Link>
               <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
                 <Link href="/app?new=1" className="btn btn-sm"><ArrowLeftRight className="size-3.5" aria-hidden />{t.switchCompany}</Link>
                 <LangToggle />
@@ -106,6 +107,7 @@ export default async function OrgLayout({ children, params }: { children: React.
 
       <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-12">{children}</main>
       <BottomNav items={bottom} label={t.navMenu} />
+      <ErrorReporter />
     </div>
   );
 }

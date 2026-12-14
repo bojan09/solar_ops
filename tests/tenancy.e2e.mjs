@@ -77,7 +77,10 @@ test('companies, QR join with approval, roles and invitations against the real d
   await o.page.waitForSelector('[data-testid="member-list"] li:has-text("e2e-tech@solarops.test")');
 
   // Technician now goes straight into the company, as Technician; the team page is Owner-only.
+  // With a single company /app redirects into it; when other suites already left the technician
+  // in more companies, /app lists them and the approved one must be among them.
   await tc.page.goto(`${BASE}/app`);
+  if (!new RegExp(`/app/${orgId}$`).test(tc.page.url())) await tc.page.click(`a[href="/app/${orgId}"]`);
   await tc.page.waitForURL(new RegExp(`/app/${orgId}$`));
   assert.ok(await tc.page.isVisible('text=Техничар'));
   assert.equal((await tc.page.goto(`${BASE}/app/${orgId}/team`)).status(), 404);

@@ -76,10 +76,17 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Push on each device (Notifications page → Turn on): Web Push through the service worker; works with the browser closed on Android / desktop, and on iPhone once the app is added to the Home Screen. Signing out switches push off on that device.
 - Email (needs a domain) and Viber (needs a Viber business bot) are not built yet.
 
+## Phase 7a (hardening)
+- Content Security Policy per request (`proxy.ts`, `lib/csp.ts`): pages with user data (`/app`, sign-in/up, join, offline) only run scripts carrying that request's nonce; public pages stay static. Plus HSTS, nosniff, frame denial, referrer and permissions policies (`next.config.ts`).
+- Security matrix (`supabase/tests/security_matrix.test.sql`): RLS on every table, nothing reachable by anonymous users, no exposed definer functions, private bucket, direct writes only where intended.
+- Data: Owners export all company data (Settings → Data) and can delete the company; everyone can download their own data and delete their account (`/app/account`).
+- Built-in error log for browser errors (`app_errors`), with an error screen that reports and offers retry.
+- Operations runbook: `docs/OPERATIONS.md` (backups, restore drill, scheduled jobs, monitoring, secrets, incidents).
+
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, account, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 

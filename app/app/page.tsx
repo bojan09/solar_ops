@@ -8,6 +8,7 @@ import { ArrowRight, Building2, Clock, Plus, Ticket } from 'lucide-react';
 import { RoleBadge } from '@/components/RoleBadge';
 import { SubmitButton } from '@/components/SubmitButton';
 import { TopBar } from '@/components/shell/TopBar';
+import { accountCopy } from '@/lib/copy/account';
 import { createCompany, goToInvite } from './actions';
 
 export const metadata: Metadata = { title: 'Companies' };
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: 'Companies' };
 export default async function AppHome({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const user = (await currentUser())!;
-  const { t } = await getDict();
+  const { t, lang } = await getDict();
   const list = await myCompanies(user.id);
   const active = list.filter((c) => c.status === 'active');
   const pending = list.filter((c) => c.status === 'pending');
@@ -27,6 +28,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       <TopBar email={user.email} signOut={t.signOut} />
       <main id="main" className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:py-12">
         {err && <p className="error" role="alert">{err}</p>}
+        {sp.deleted && <p className="ok" role="status">{accountCopy(lang).deleted}</p>}
         {pending.map((c) => (
           <div key={c.orgId} className="notice flex items-start gap-2" role="status"><Clock className="mt-0.5 size-4 shrink-0" aria-hidden /><span><b>{t.pendingTitle}</b> · {fill(t.pendingLead, { org: c.name })}</span></div>
         ))}

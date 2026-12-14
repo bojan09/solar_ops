@@ -2,13 +2,16 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getDict } from '@/lib/i18n';
 import { opsCopy } from '@/lib/copy/ops';
-import { currentUser } from '@/lib/supabase/server';
+import { createClient, currentUser } from '@/lib/supabase/server';
 import { membershipIn, settingsOf } from '@/lib/data';
 import { SubmitButton } from '@/components/SubmitButton';
 import { updateSettings } from '../ops/actions';
 import { setAutoFault } from '../alarms/actions';
 import { setYieldTable } from '../production/actions';
 import { productionCopy } from '@/lib/copy/production';
+import { accountCopy } from '@/lib/copy/account';
+import { deleteCompany } from '../../account/actions';
+import { Download, Trash2 } from 'lucide-react';
 import { formatNumber } from '@/lib/format';
 import { alarmsCopy } from '@/lib/copy/alarms';
 import { ALARM_SEVERITIES } from '@/lib/alarms';
@@ -28,6 +31,9 @@ export default async function Settings({ params, searchParams }: { params: Promi
   const s = await settingsOf(orgId);
   const a = alarmsCopy(lang);
   const pc = productionCopy(lang);
+  const ac = accountCopy(lang);
+  const supabase = await createClient();
+  const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
   const n = (k: string, label: string, v: number) => (
     <div><label className="label" htmlFor={`st-${k}`}>{label}</label><input id={`st-${k}`} name={k} inputMode="decimal" required defaultValue={String(v)} className="input tabular" /></div>
   );
@@ -66,6 +72,22 @@ export default async function Settings({ params, searchParams }: { params: Promi
         </fieldset>
         <div className="flex justify-end"><SubmitButton pending={c.saving} className="btn btn-primary">{c.save}</SubmitButton></div>
       </form>
+      <section id="danger" className="card flex flex-col gap-5 p-6" aria-labelledby="data-h">
+        <h2 id="data-h" className="text-lg font-semibold">{ac.data}</h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="min-w-0 flex-1"><p className="font-medium">{ac.exportOrg}</p><p className="text-sm text-ink-2">{ac.exportOrgLead}</p></div>
+          <a href={`/app/${orgId}/export`} className="btn" download><Download className="size-4" aria-hidden />{ac.exportOrg}</a>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-line pt-5">
+          <div><p className="font-medium text-danger">{ac.deleteOrg}</p><p className="text-sm text-ink-2">{ac.deleteOrgLead}</p></div>
+          {sp.de && <p className="error" role="alert">{ac.err[sp.de] ?? ac.err.generic}</p>}
+          <form action={deleteCompany} className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="orgId" value={orgId} />
+            <div className="min-w-0 flex-1"><label className="label" htmlFor="del-org">{ac.typeName} („{org?.name}“)</label><input id="del-org" name="confirm" required autoComplete="off" className="input" /></div>
+            <SubmitButton pending={ac.saving} className="btn btn-danger"><Trash2 className="size-4" aria-hidden />{ac.deleteForever}</SubmitButton>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }
