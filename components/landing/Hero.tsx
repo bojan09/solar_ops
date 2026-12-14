@@ -11,7 +11,7 @@ export function Hero({ c, preview, lang }: { c: LandingCopy['hero']; preview: La
   return (
     <section className="hero-bg relative overflow-hidden text-white">
       <div aria-hidden className="grid-lines pointer-events-none absolute inset-0" />
-      <PlantScene className="pointer-events-none absolute right-[-12%] bottom-0 w-[110%] max-w-none opacity-35 sm:w-[80%] lg:right-[-6%] lg:w-[62%] lg:opacity-60" />
+      <PlantScene className="parallax pointer-events-none absolute right-[-12%] bottom-0 w-[110%] max-w-none opacity-35 sm:w-[80%] lg:right-[-6%] lg:w-[62%] lg:opacity-60" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-24 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-8 lg:pt-24 lg:pb-32">
         <div>
           <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80" style={d(0)}>
@@ -24,7 +24,7 @@ export function Hero({ c, preview, lang }: { c: LandingCopy['hero']; preview: La
           </h1>
           <p className="animate-rise mt-6 max-w-xl text-lg text-pretty text-white/70" style={d(300)}>{c.lead}</p>
           <div className="animate-rise mt-8 flex flex-wrap gap-3" style={d(380)}>
-            <Link href="/sign-up" className="btn btn-lg btn-sun">{c.primary}<ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/sign-up" className="btn btn-lg btn-sun btn-shine">{c.primary}<ArrowRight className="size-4" aria-hidden /></Link>
             <a href={DEMO_URL} className="btn btn-lg btn-ghost-dark"><PlayCircle className="size-4" aria-hidden />{c.secondary}</a>
           </div>
           <ul className="animate-rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/65" style={d(460)}>

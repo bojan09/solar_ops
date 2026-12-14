@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/landing/SiteHeader';
 import { Hero } from '@/components/landing/Hero';
 import { Facts, Features, Roles, HowItWorks, Showcase, Faq, FinalCta, SiteFooter } from '@/components/landing/Sections';
 import { Reveal } from '@/components/landing/Reveal';
+import { Story } from '@/components/landing/Story';
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = landingCopy(await getLang());
@@ -26,6 +27,7 @@ export default async function Home() {
         <Facts c={c.facts} />
         <Features c={c.features} />
         <Roles c={c.roles} />
+        <Story c={c.story} lang={lang} />
         <HowItWorks c={c.how} />
         <Showcase c={c.showcase} />
         <Faq c={c.faq} />

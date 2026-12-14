@@ -50,7 +50,7 @@ export function Features({ c }: { c: LandingCopy['features'] }) {
           {c.items.map((f, i) => {
             const Icon = FEATURE_ICON[f.key as keyof typeof FEATURE_ICON];
             return (
-              <li key={f.key} className={`card card-hover group flex flex-col overflow-hidden p-6 ${SPAN[f.key] ?? ''}`} data-reveal style={d((i % 3) * 80)}>
+              <li key={f.key} className={`card card-hover group flex flex-col overflow-hidden p-6 ${SPAN[f.key] ?? ''}`} data-reveal data-spot style={d((i % 3) * 80)}>
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-110"><Icon className="size-5" aria-hidden /></span>
                   <h3 className="text-lg font-semibold">{f.title}</h3>
@@ -73,7 +73,7 @@ function featureVisual(key: string, c: LandingCopy['features']) {
         <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium" aria-hidden>
           {c.chain.map((x, i) => (
             <li key={x} className="flex items-center gap-1.5">
-              <span className="rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 transition-colors duration-300 group-hover:border-brand/40" style={{ transitionDelay: `${i * 60}ms` }}>{x}</span>
+              <span className="chip-seq rounded-lg border border-line bg-surface-2 px-2.5 py-1.5" style={d(i * 700)}>{x}</span>
               {i < c.chain.length - 1 && <ArrowRight className="size-3 text-ink-3" />}
             </li>
           ))}
@@ -83,7 +83,9 @@ function featureVisual(key: string, c: LandingCopy['features']) {
       return (
         <div className="flex w-full items-center gap-2 text-xs" aria-hidden>
           <span className="flex items-center gap-1.5 rounded-lg bg-danger-soft px-2.5 py-1.5 font-medium text-danger"><span className="size-1.5 rounded-full bg-current" />INV-03</span>
-          <span className="h-px flex-1 bg-gradient-to-r from-danger/40 to-brand/40" />
+          <span className="relative h-px flex-1 bg-gradient-to-r from-danger/40 to-brand/40">
+            <span className="travel absolute inset-0"><span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-sun shadow-[0_0_10px_2px_rgb(245_165_36/0.6)]" /></span>
+          </span>
           <span className="rounded-lg bg-brand-soft px-2.5 py-1.5 font-medium text-brand-ink">{c.workOrder}</span>
         </div>
       );
@@ -108,7 +110,7 @@ function featureVisual(key: string, c: LandingCopy['features']) {
       return (
         <ul className="w-full space-y-2 text-sm" aria-hidden>
           {c.deadlines.map(([what, when], i) => (
-            <li key={what} className="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2">
+            <li key={what} className={`flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 ${i === 0 ? 'soft-pulse' : ''}`}>
               <span>{what}</span><span className={`text-xs font-semibold ${i === 0 ? 'text-warn' : 'text-ink-3'}`}>{when}</span>
             </li>
           ))}
@@ -121,7 +123,7 @@ function featureVisual(key: string, c: LandingCopy['features']) {
           <span className="h-px w-8 shrink-0 bg-line-strong" />
           <div className="flex-1 space-y-1.5">
             {[92, 78, 85, 64].map((w, i) => (
-              <div key={i} className="flex items-center gap-2"><Check className="size-3.5 text-ok" /><span className="h-2 rounded bg-surface-2" style={{ width: `${w}%` }} /></div>
+              <div key={i} className="flex items-center gap-2"><Check className="check-in size-3.5 text-ok" style={d(i * 450)} /><span className="h-2 rounded bg-surface-2" style={{ width: `${w}%` }} /></div>
             ))}
           </div>
         </div>
@@ -145,7 +147,7 @@ export function Roles({ c }: { c: LandingCopy['roles'] }) {
             const k = r.key as keyof typeof ROLE_ICON;
             const Icon = ROLE_ICON[k];
             return (
-              <li key={r.key} className="card card-hover flex flex-col p-6" data-reveal style={d(i * 90)}>
+              <li key={r.key} className="card card-hover flex flex-col p-6" data-reveal data-spot style={d(i * 90)}>
                 <span className={`grid size-12 place-items-center rounded-2xl ${ROLE_TONE[k]}`}><Icon className="size-6" aria-hidden /></span>
                 <h3 className="mt-5 text-xl font-semibold">{r.title}</h3>
                 <p className="mt-2 text-ink-2">{r.text}</p>
@@ -168,7 +170,7 @@ export function HowItWorks({ c }: { c: LandingCopy['how'] }) {
       <div className="mx-auto max-w-6xl px-4">
         <SectionHead eyebrow={c.eyebrow} title={c.title} />
         <ol className="relative mt-14 grid gap-8 md:grid-cols-3 md:gap-6">
-          <span aria-hidden className="absolute top-6 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-brand/0 via-brand/40 to-brand/0 md:block" />
+          <span aria-hidden data-reveal className="draw-x absolute top-6 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-brand/10 via-brand/60 to-brand/10 md:block" />
           {c.steps.map((s, i) => (
             <li key={s.title} className="relative text-center" data-reveal style={d(i * 120)}>
               <span className="relative mx-auto grid size-12 place-items-center rounded-full border border-brand/30 bg-surface text-lg font-semibold text-brand shadow-sm">{i + 1}</span>
@@ -244,7 +246,7 @@ export function FinalCta({ c }: { c: LandingCopy['cta'] }) {
           <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{c.title}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">{c.lead}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/sign-up" className="btn btn-lg btn-sun">{c.primary}<ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/sign-up" className="btn btn-lg btn-sun btn-shine">{c.primary}<ArrowRight className="size-4" aria-hidden /></Link>
             <a href={DEMO_URL} className="btn btn-lg btn-ghost-dark">{c.secondary}</a>
           </div>
         </div>
