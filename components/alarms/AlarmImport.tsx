@@ -15,6 +15,17 @@ const CHUNK = 1000;
 const MAX_BYTES = 10 * 1024 * 1024;
 const KEYS = ['created', 'faults', 'linked', 'review', 'duplicates', 'cleared', 'unmatched'] as const;
 
+// A corrected column mapping is remembered per header layout (this browser only), so the next export from the same
+// portal maps itself. Storage can be unavailable (private mode); then the guess is used.
+const mapKey = (headers: string[]) => `solarops.alarmMap.${headers.map((h) => h.trim().toLowerCase()).join('|').slice(0, 400)}`;
+function savedMapping(headers: string[]): AlarmMapping | null {
+  try {
+    const m = JSON.parse(localStorage.getItem(mapKey(headers)) ?? 'null') as AlarmMapping | null;
+    return m && Object.values(m).every((v) => v === null || (Number.isInteger(v) && v >= 0 && v < headers.length)) ? m : null;
+  } catch { return null; }
+}
+function saveMapping(headers: string[], m: AlarmMapping) { try { localStorage.setItem(mapKey(headers), JSON.stringify(m)); } catch { /* storage unavailable */ } }
+
 type Props = { c: AlarmsCopy; orgId: string; backHref: string; plants: { id: string; label: string }[]; initialPlant: string };
 
 export function AlarmImport({ c, orgId, backHref, plants, initialPlant }: Props) {
@@ -43,7 +54,7 @@ export function AlarmImport({ c, orgId, backHref, plants, initialPlant }: Props)
       const header = findAlarmHeader(data);
       if (header < 0) throw Object.assign(new Error('no_header'), { code: 'no_header' });
       const hs = data[header].map((h) => String(h ?? ''));
-      setMapping(guessAlarmMapping(hs));
+      setMapping(savedMapping(hs) ?? guessAlarmMapping(hs));
       setFile({ name: f.name, rows: data, header, source: detectSource(hs) });
     } catch (e) {
       setErr((e as { code?: string }).code ?? 'not_xlsx');
@@ -66,6 +77,7 @@ export function AlarmImport({ c, orgId, backHref, plants, initialPlant }: Props)
       for (const k of KEYS) sum[k] += res[k] ?? 0;
       setProgress({ done: Math.min(i + CHUNK, total), total });
     }
+    saveMapping(headers, mapping);
     setResult(sum); setBusy(false); setProgress(null);
   }
 

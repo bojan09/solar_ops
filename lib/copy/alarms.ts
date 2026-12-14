@@ -4,7 +4,7 @@ import type { Lang } from '@/lib/i18n';
 const mk = {
   title: 'Аларми', lead: 'Аларми од инвертерите увезени од мониторинг-порталот. Критичните и значајните аларми на познат уред веднаш стануваат дефекти; останатите чекаат преглед.',
   import: 'Увези аларми', importTitle: 'Увоз на аларми', importLead: 'Извезете ја листата на аларми од FusionSolar (Alarms → Export) или SMA Sunny Portal (Events → Export) како .xlsx или .csv и прикачете ја тука.',
-  unverified: 'Форматот на извозот не е потврден со вистински фајл од секој портал. Проверете ги колоните пред увоз.',
+  unverified: 'Колоните се препознаваат автоматски (FusionSolar, SMA и други портали, на повеќе јазици), но проверете го прегледот пред увоз. Ако поправите колона, овој прелистувач ја памети поправката за следниот фајл од истиот портал.',
   plant: 'Централа', file: 'Фајл (.xlsx или .csv)', reading: 'Се чита фајлот…', mapping: 'Колони', mappingLead: 'Проверете кој столб од фајлот одговара на секое поле.', notMapped: '— нема —',
   preview: 'Преглед', rowsFound: '{n} редови', rowsBad: '{n} со грешка', run: 'Увези {n} аларми', running: '{done} од {total}…',
   doneTitle: 'Увозот заврши', doneLine: 'Нови: {created} · дефекти: {faults} · поврзани со постоечки дефект: {linked} · за преглед: {review} · исчистени: {cleared} · дупликати: {duplicates}',
@@ -32,7 +32,7 @@ export type AlarmsCopy = typeof mk;
 const en: AlarmsCopy = {
   title: 'Alarms', lead: 'Inverter alarms imported from the monitoring portal. Critical and major alarms on a known device become faults at once; the rest wait for review.',
   import: 'Import alarms', importTitle: 'Import alarms', importLead: 'Export the alarm list from FusionSolar (Alarms → Export) or SMA Sunny Portal (Events → Export) as .xlsx or .csv and upload it here.',
-  unverified: 'The export format has not been confirmed with a real file from every portal. Check the columns before importing.',
+  unverified: 'Columns are recognised automatically (FusionSolar, SMA and other portals, in several languages), but check the preview before importing. If you correct a column, this browser remembers it for the next file from the same portal.',
   plant: 'Plant', file: 'File (.xlsx or .csv)', reading: 'Reading the file…', mapping: 'Columns', mappingLead: 'Check which column of the file matches each field.', notMapped: '— none —',
   preview: 'Preview', rowsFound: '{n} rows', rowsBad: '{n} with errors', run: 'Import {n} alarms', running: '{done} of {total}…',
   doneTitle: 'Import finished', doneLine: 'New: {created} · faults: {faults} · joined an open fault: {linked} · to review: {review} · cleared: {cleared} · duplicates: {duplicates}',
