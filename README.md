@@ -82,12 +82,13 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Data: Owners export all company data (Settings → Data) and can delete the company; everyone can download their own data and delete their account (`/app/account`).
 - Built-in error log for browser errors (`app_errors`), with an error screen that reports and offers retry.
 - Operations runbook: `docs/OPERATIONS.md` (backups, restore drill, scheduled jobs, monitoring, secrets, incidents).
+- Accessibility suite (`tests/a11y.e2e.mjs`): axe-core WCAG 2.1 A/AA on every main page, desktop light/dark and phone; fails on serious or critical findings.
 - Free-plan safety net: `.github/workflows/database.yml` keeps the Supabase project awake daily and, once two repository secrets are added, stores an encrypted nightly database dump for 30 days.
 
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, account, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, account, a11y, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 
