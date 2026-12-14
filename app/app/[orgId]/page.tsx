@@ -11,7 +11,7 @@ import { lostEnergy, mkdOf } from '@/lib/energy';
 import { fmtDate, nowMs, todayIso } from '@/lib/dates';
 import { OrderList } from '@/components/ops/OrderList';
 import { ProductionChart, type DayPoint } from '@/components/production/ProductionChart';
-import { SegmentBar, Sparkline, StatTile } from '@/components/dash/Viz';
+import { Meter, SegmentBar, Sparkline, StatTile } from '@/components/dash/Viz';
 
 const DAY = 86400000;
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
@@ -101,7 +101,6 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
     const ratio = perf && perf.days > 0 && perf.expected_kwh > 0 ? perf.actual_kwh / perf.expected_kwh : null;
     return { p, faults: f?.n ?? 0, status: f?.critical ? 'critical' : f ? 'fault' : 'ok', ratio };
   }).sort((a, b) => rank[a.status] - rank[b.status] || (a.ratio ?? 2) - (b.ratio ?? 2));
-  const meter = (r: number) => (r >= 0.9 ? { fill: 'var(--brand)', track: 'var(--brand-soft)' } : r >= 0.75 ? { fill: 'var(--viz-warning)', track: 'var(--warn-soft)' } : { fill: 'var(--viz-critical)', track: 'var(--danger-soft)' });
   const dot = { ok: 'bg-ok', fault: 'bg-[var(--viz-warning)]', critical: 'bg-[var(--viz-critical)]' } as Record<string, string>;
 
   const stageParts = [
@@ -242,9 +241,7 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
                         <><span className="h-1.5 flex-1 rounded-full bg-surface-2" aria-hidden /><span className="w-24 text-right text-xs text-ink-3">{k.plantNoData}</span></>
                       ) : (
                         <>
-                          <span className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: meter(ratio).track }} aria-hidden>
-                            <span className="block h-full rounded-full" style={{ width: `${Math.min(ratio, 1) * 100}%`, background: meter(ratio).fill }} />
-                          </span>
+                          <Meter ratio={ratio} />
                           <span className="tabular w-24 text-right text-xs font-semibold">{Math.round(ratio * 100)}%</span>
                         </>
                       )}

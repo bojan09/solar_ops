@@ -25,6 +25,7 @@ const mk = {
   orders: 'Активни налози', allOrders: 'Сите налози', deadlines: 'Наредни рокови', allDeadlines: 'Сите рокови', noDeadlines: 'Нема рокови во наредните 90 дена.',
   overdueTag: 'поминат', inDays: 'за {n} дена', today: 'денес', warranty: 'Гаранција: {model} ({n} уреди)',
   status: { ok: 'Во ред', fault: 'Има дефект', critical: 'Критичен дефект' } as Record<string, string>,
+  plantStatus: 'Состојба', nextDeadline: 'Следен рок', noNextDeadline: 'Нема рокови во 90 дена', openFaults: 'Отворени дефекти', allFaults: 'Сите дефекти',
 };
 export type DashCopy = typeof mk;
 
@@ -52,5 +53,6 @@ const en: DashCopy = {
   orders: 'Active work orders', allOrders: 'All work orders', deadlines: 'Upcoming deadlines', allDeadlines: 'All deadlines', noDeadlines: 'No deadlines in the next 90 days.',
   overdueTag: 'overdue', inDays: 'in {n} days', today: 'today', warranty: 'Warranty: {model} ({n} units)',
   status: { ok: 'OK', fault: 'Has a fault', critical: 'Critical fault' },
+  plantStatus: 'Status', nextDeadline: 'Next deadline', noNextDeadline: 'No deadlines in 90 days', openFaults: 'Open faults', allFaults: 'All faults',
 };
 export const dashCopy = (lang: Lang) => (lang === 'en' ? en : mk);

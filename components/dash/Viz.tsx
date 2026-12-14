@@ -66,3 +66,17 @@ export function StatTile({ href, Icon, label, value, unit, context, tone = 'text
     </Link>
   );
 }
+
+// Share of expected as a meter: the fill carries the state (≥ 90 % accent, ≥ 75 % warning, else critical) and the
+// track is a lighter step of the same family; the percentage next to it stays in ink.
+export function meterTone(r: number) {
+  return r >= 0.9 ? { fill: 'var(--brand)', track: 'var(--brand-soft)' } : r >= 0.75 ? { fill: 'var(--viz-warning)', track: 'var(--warn-soft)' } : { fill: 'var(--viz-critical)', track: 'var(--danger-soft)' };
+}
+export function Meter({ ratio, className = 'flex-1' }: { ratio: number; className?: string }) {
+  const t = meterTone(ratio);
+  return (
+    <span className={`block h-1.5 overflow-hidden rounded-full ${className}`} style={{ background: t.track }} aria-hidden>
+      <span className="block h-full rounded-full" style={{ width: `${Math.min(ratio, 1) * 100}%`, background: t.fill }} />
+    </span>
+  );
+}

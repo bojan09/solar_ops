@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, MapPin, TriangleAlert } from 'lucide-react';
+import { ChevronRight, MapPin, TriangleAlert, X } from 'lucide-react';
 import { getDict } from '@/lib/i18n';
 import { FAULT_TONE, SEVERITY_TONE, opsCopy } from '@/lib/copy/ops';
 import { currentUser } from '@/lib/supabase/server';
@@ -22,7 +22,9 @@ export default async function Faults({ params, searchParams }: { params: Promise
   const c = opsCopy(lang);
   const canReport = me.role !== 'viewer';
   const status = sp.s === 'all' ? undefined : sp.s && sp.s in c.faultStatuses ? sp.s : 'open';
-  const [rows, people, plants] = await Promise.all([faultsOf(orgId, { status }), peopleOf(orgId), plantsOf(orgId)]);
+  const [rows, people, plants] = await Promise.all([faultsOf(orgId, { status, plant: sp.plant }), peopleOf(orgId), plantsOf(orgId)]);
+  const onPlant = sp.plant ? plants.find((x) => x.id === sp.plant) : undefined;
+  const pq = onPlant ? `&plant=${onPlant.id}` : '';
   const base = `/app/${orgId}/faults`;
   const dt = fmtDateTime(lang);
   const okMsg = sp.ook ? c.done[sp.ook] : null;
@@ -38,8 +40,9 @@ export default async function Faults({ params, searchParams }: { params: Promise
           <div className="border-t border-line p-6"><ReportFaultForm c={c} orgId={orgId} plants={plants} back={base} /></div>
         </details>
       )}
+      {onPlant && <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">{c.fields.plant}: <Link href={`${base}?s=${status ?? 'all'}`} className="badge bg-brand-soft text-brand-ink">{onPlant.code} · {onPlant.name} <X className="size-3" aria-label="×" /></Link></p>}
       <nav className="flex flex-wrap gap-1" aria-label={c.faults}>
-        {tabs.map(([k, label]) => <Link key={k} href={`${base}?s=${k}`} aria-current={(status ?? 'all') === k ? 'page' : undefined} className={`inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium ${(status ?? 'all') === k ? 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-surface-2'}`}>{label}</Link>)}
+        {tabs.map(([k, label]) => <Link key={k} href={`${base}?s=${k}${pq}`} aria-current={(status ?? 'all') === k ? 'page' : undefined} className={`inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium ${(status ?? 'all') === k ? 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-surface-2'}`}>{label}</Link>)}
       </nav>
       {rows.length ? (
         <ul className="card divide-y divide-line overflow-hidden p-0">

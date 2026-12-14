@@ -10,6 +10,7 @@ import { nowMs, todayIso } from '@/lib/dates';
 import { formatNumber } from '@/lib/format';
 import { lostEnergy, mkdOf } from '@/lib/energy';
 import { ProductionChart, type DayPoint } from '@/components/production/ProductionChart';
+import { Meter } from '@/components/dash/Viz';
 import { SubmitButton } from '@/components/SubmitButton';
 import { deleteDay, saveDay } from './actions';
 
@@ -65,7 +66,7 @@ export default async function Production({ params, searchParams }: { params: Pro
   const periodDays = points.length;
   const q = (over: Record<string, string>) => `${base}?${new URLSearchParams({ period, plant: selected.plant.id, ...over })}`;
   const here = q({});
-  const ratioTone = (r: number | null) => (r === null ? 'text-ink-3' : r < 0.8 ? 'text-danger' : r < 0.95 ? 'text-warn' : 'text-ok');
+  const totRatio = totExpected > 0 ? totActual / totExpected : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,7 +87,7 @@ export default async function Production({ params, searchParams }: { params: Pro
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={c.periods[period]}>
         <div className="card p-4"><p className="text-sm text-ink-2">{c.actual}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totActual)} <span className="text-base font-normal text-ink-3">kWh</span></p></div>
         <div className="card p-4"><p className="text-sm text-ink-2">{c.expected}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totExpected)} <span className="text-base font-normal text-ink-3">kWh</span></p></div>
-        <div className="card p-4"><p className="text-sm text-ink-2">{c.ratio}</p><p className={`tabular mt-1 text-2xl font-semibold ${ratioTone(totExpected > 0 ? totActual / totExpected : null)}`}>{totExpected > 0 ? `${Math.round((totActual / totExpected) * 100)}%` : '—'}</p></div>
+        <div className="card p-4"><p className="text-sm text-ink-2">{c.ratio}</p><p className="mt-1 text-2xl font-semibold">{totRatio !== null ? `${Math.round(totRatio * 100)}%` : '—'}</p>{totRatio !== null && <Meter ratio={totRatio} className="mt-3 w-full" />}</div>
         <div className="card p-4"><p className="text-sm text-ink-2">{c.loss}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totLoss)} <span className="text-base font-normal text-ink-3">kWh</span></p><p className="tabular text-sm text-ink-3">≈ {n(mkdOf(totLoss, settings.tariff))} ден.</p></div>
       </section>
 
@@ -98,12 +99,14 @@ export default async function Production({ params, searchParams }: { params: Pro
             </thead>
             <tbody className="divide-y divide-line">
               {rows.map(({ plant, perf: pf, loss }) => (
-                <tr key={plant.id} className={plant.id === selected.plant.id ? 'bg-brand-soft/30' : ''}>
+                <tr key={plant.id} className={plant.id === selected.plant.id ? 'bg-brand-soft/40 shadow-[inset_3px_0_0_var(--brand)]' : ''}>
                   <td className="px-4 py-2.5"><Link href={q({ plant: plant.id })} className="font-medium text-brand hover:underline" aria-current={plant.id === selected.plant.id ? 'true' : undefined}>{plant.code}</Link> <span className="text-ink-2">{plant.name}</span></td>
                   <td className="tabular px-4 py-2.5 text-right">{pf?.kwp ? formatNumber(pf.kwp, lang) : <span className="text-warn" title={c.noKwp}>—</span>}</td>
                   <td className="tabular px-4 py-2.5 text-right">{pf?.days ? n(pf.actual_kwh) : '—'}</td>
                   <td className="tabular px-4 py-2.5 text-right">{pf?.days ? n(pf.expected_kwh) : '—'}</td>
-                  <td className={`tabular px-4 py-2.5 text-right font-medium ${ratioTone(pf?.ratio ?? null)}`}>{pf?.ratio != null ? `${Math.round(pf.ratio * 100)}%` : '—'}</td>
+                  <td className="px-4 py-2.5">{pf?.ratio != null
+                    ? <span className="flex items-center justify-end gap-2"><Meter ratio={pf.ratio} className="w-14" /><span className="tabular w-10 text-right font-medium">{Math.round(pf.ratio * 100)}%</span></span>
+                    : <span className="block text-right text-ink-3">—</span>}</td>
                   <td className="tabular px-4 py-2.5 text-right text-ink-2">{pf?.days ?? 0} / {periodDays}</td>
                   <td className="tabular px-4 py-2.5 text-right">{loss ? n(loss.kwh) : '—'}</td>
                 </tr>

@@ -17,6 +17,7 @@ import { directionsUrl } from '@/lib/geo';
 import { PlantsMap } from '@/components/plants/PlantsMap';
 import { SubmitButton } from '@/components/SubmitButton';
 import { deletePlant } from '../actions';
+import { PlantStatus } from '@/components/dash/PlantStatus';
 
 export async function generateMetadata({ params }: { params: Promise<{ orgId: string; plantId: string }> }): Promise<Metadata> {
   const { orgId, plantId } = await params;
@@ -67,6 +68,8 @@ export default async function PlantDetail({ params, searchParams }: { params: Pr
           {owner && <Link href={`${base}/${p.id}/edit`} className="btn btn-primary"><Pencil className="size-4" aria-hidden />{c.edit}</Link>}
         </div>
       </header>
+
+      <PlantStatus orgId={orgId} plantId={p.id} lang={lang} showProduction={me.role !== 'technician'} />
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <section className="card p-6" aria-labelledby="facts-h">
