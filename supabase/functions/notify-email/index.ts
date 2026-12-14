@@ -72,8 +72,10 @@ Deno.serve(async (req) => {
   try {
     for (const m of msgs) {
       const { text, html } = render(m);
+      // Company and plant names may contain line breaks: keep the subject on one line (no header injection).
+      const subject = m.subject.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
       try {
-        await tx.sendMail({ from, to: m.to_email, subject: m.subject, text, html });
+        await tx.sendMail({ from, to: m.to_email, subject, text, html });
         await sb.rpc('email_done', { p_token: token, p_id: m.id, p_error: null });
         sent++;
       } catch (e) {

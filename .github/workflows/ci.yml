@@ -35,5 +35,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Lint
         run: npm run lint
+      - name: Unit tests
+        run: node --experimental-strip-types --test tests/unit/*.test.ts
       - name: Build
         run: npx next build
