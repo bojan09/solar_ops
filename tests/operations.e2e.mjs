@@ -57,6 +57,7 @@ test('technician reports, owner creates and assigns, technician completes, owner
   await p.waitForURL(/\/work-orders\/[0-9a-f-]{36}\?ook=created$/);
   const woUrl = p.url().replace(/\?.*$/, '');
   assert.ok(await p.isVisible('text=WO-000001'));
+  assert.ok(await p.isVisible('text=/ден\\. за 3 дена застој/'), 'owner sees the loss in денари');
   assert.ok(await p.isVisible('.badge:has-text("Доделен")'));
   assert.ok(await p.locator('.badge:has-text("Висок"), .badge:has-text("Критичен")').count() > 0, 'critical fault → at least high priority');
 

@@ -4,7 +4,7 @@
 -- Energy (kWh) stays visible to every member.
 
 revoke select on public.org_settings from authenticated;
-grant select (org_id, fault_counter, wo_counter, updated_at, updated_by, alarm_auto_fault, yield_kwh_kwp_day) on public.org_settings to authenticated;
+grant select (org_id, fault_counter, wo_counter, updated_at, updated_by, alarm_auto_fault, yield_kwh_kwp_day, activity_at) on public.org_settings to authenticated;
 
 revoke select on public.work_orders from authenticated;
 grant select (id, org_id, number, plant_id, position_id, equipment_id, type, title, description, priority, status, assignee_id, due_date,
