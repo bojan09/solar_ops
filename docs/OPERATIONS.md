@@ -2,34 +2,58 @@
 
 Production: Vercel (app, auto-deploys `main`) + Supabase project `SolarPanels` (ref `uvcirzqgxiurotiqwneq`, London).
 
-## 1. Backups — decision needed before real customers
+## 1. Backups and keep-alive (free plan)
 
-| | Free plan (now) | Pro plan ($25/month) | Pro + PITR (~$100/month extra) |
-|---|---|---|---|
-| Automatic database backups | **none** | daily, kept 7 days | restore to any second, 7 days |
-| Project paused after a week without use | **yes** | no | no |
-| Worst-case data loss | everything since your last manual dump | up to 1 day | ~2 minutes |
+The project runs on the Supabase **free plan**: no automatic backups, and it is paused after a week without use.
+`.github/workflows/database.yml` covers both, at no cost:
 
-**Recommendation:** Pro before the first paying company. PITR only once companies depend on same-day data.
+| Job | When | What |
+|---|---|---|
+| `keep-alive` | daily 02:41 UTC | one auth + one database API request; a failure (paused/unreachable) emails the repository owner |
+| `backup` | daily 02:41 UTC | roles, schema and data dump → `tar.gz` → GPG AES-256 → workflow artifact kept **30 days** |
 
-Whatever the plan, keep an **off-site copy** monthly (Supabase backups disappear if the project is deleted):
+**One-time setup (until done, the backup job is skipped with a notice):**
+1. Supabase Dashboard → **Connect** → *Session pooler* → copy the URI and put the database password in it.
+2. GitHub → `solar_ops` → Settings → Secrets and variables → Actions → *New repository secret*:
+   - `SUPABASE_DB_URL` = that URI
+   - `BACKUP_PASSPHRASE` = a long random passphrase. **Store it in your password manager too**; without it no backup can be opened.
+3. Actions → *Database keep-alive and backup* → *Run workflow*; check that an artifact `solarops-db-…` appears.
+
+Notes:
+- The repository is **public**: anyone signed in to GitHub can download the artifacts, which is why they are only uploaded encrypted.
+- GitHub turns off scheduled workflows in a public repository after **60 days without commits**; re-enable it under Actions if that happens.
+- **Not in the dump:** Vault secrets (`push_token`, `storage_gc_token`, VAPID keys), Auth settings (Google sign-in, redirect
+  URLs, SMTP), Edge Functions (in this repository) and Storage files (photos, PDFs). Files can be copied with the
+  Storage S3 endpoint (Dashboard → Storage → S3 connection) and any S3 tool.
+- Owners can also download all their company's data at any time: Settings → Data → Export (JSON).
+
+### Restore drill (once now, then twice a year)
+Never restore over production first. A free account can have two projects, so restore into a second, empty project:
 
 ```bash
-# From any machine with the Supabase CLI and the database password (Dashboard → Project Settings → Database).
-supabase db dump --db-url "$DATABASE_URL" -f solarops-$(date +%F)-schema.sql
-supabase db dump --db-url "$DATABASE_URL" --data-only -f solarops-$(date +%F)-data.sql
+gh run download <run-id> -R bojan09/solar_ops -n solarops-db-<timestamp>   # or download from the run page
+gpg -d solarops-db-<timestamp>.tar.gz.gpg | tar -xz        # asks for BACKUP_PASSPHRASE
+psql --single-transaction --variable ON_ERROR_STOP=1 \
+  --file roles.sql --file schema.sql \
+  --command 'SET session_replication_role = replica' --file data.sql \
+  --dbname "$NEW_PROJECT_DB_URL"
 ```
 
-Files (photos, PDFs) are **not** in database backups. They live in Storage bucket `attachments`; copy them with the
-Storage S3 endpoint (Dashboard → Storage → S3 connection) and any S3 tool if an off-site copy is needed.
+Then in the new project: deploy `supabase/functions/*`, recreate the Vault tokens and point the cron jobs at the new
+project (§4), set up Google sign-in and SMTP (§1a). Point a local `.env.local` at it, `npx next build && npm start`,
+sign in, open a plant, a work order and production; run `supabase/tests/*.test.sql` there (each rolls back).
+Write down how long it took, then delete the copy.
 
-Owners can also download all their company's data at any time: Settings → Data → Export (JSON).
+## 1a. Sign-in emails (free)
 
-### Restore drill (do once on Pro, then twice a year)
-1. Dashboard → Database → Backups → pick yesterday → Restore **to a new project** (Duplicate project), never over production first.
-2. Point a local `.env.local` at the new project and run `npx next build && npm start`; sign in, open a plant, a work order, production.
-3. Run the SQL tests in `supabase/tests/*.test.sql` there (each `begin; … rollback;`).
-4. Note how long it took; delete the copy.
+Supabase's built-in mailer only delivers to members of the Supabase **team** (and only a few per hour). Until a custom
+SMTP sender is set, customers can sign in with **Google only**: email codes and links will not arrive.
+
+Free option without a domain: a dedicated Gmail account (for example `solarops.notify@gmail.com`) with 2-step
+verification and an **app password** (Google Account → Security → App passwords). Then Supabase Dashboard →
+Authentication → Emails → SMTP settings: host `smtp.gmail.com`, port `465`, user = that address,
+password = the app password, sender name `SolarOps`. Gmail allows roughly 500 messages a day.
+Enter the app password only in the dashboard, never in chat, code or a commit. Once a domain exists, switch the sender to it.
 
 ## 2. Scheduled jobs (pg_cron)
 

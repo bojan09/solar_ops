@@ -1,0 +1,105 @@
+# Free-plan safety net for the Supabase project (see docs/OPERATIONS.md §1).
+# - keep-alive: a daily API request, so the free project is not paused after a week without use.
+#   A failed run (project paused or unreachable) sends GitHub's failure email to the repository owner.
+# - backup: nightly roles/schema/data dump, encrypted, kept 30 days as a workflow artifact.
+#   This repository is public: anyone signed in to GitHub can download artifacts, so the dump is only
+#   uploaded encrypted. Needs two repository secrets (Settings → Secrets and variables → Actions):
+#     SUPABASE_DB_URL     session pooler connection string, with the database password
+#     BACKUP_PASSPHRASE   long random passphrase, also kept in your password manager (needed to restore)
+#   Without them the backup job is skipped with a notice.
+name: Database keep-alive and backup
+
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database
+  cancel-in-progress: false
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Publishable key: public by design (it ships in the web app); grants nothing without a sign-in.
+      SUPABASE_URL: https://uvcirzqgxiurotiqwneq.supabase.co
+      SUPABASE_KEY: sb_publishable_4ti33GlAQtm_eZC4dCrqtg_RDZlrT6M
+    steps:
+      - name: Ping auth and database API
+        run: |
+          set -u
+          fail=0
+          for path in 'auth/v1/health' 'rest/v1/organizations?select=id&limit=1'; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors --max-time 20 \
+              -H "apikey: $SUPABASE_KEY" "$SUPABASE_URL/$path" || true)
+            echo "$path → $code"
+            # 200 = healthy; 401 = the database answered and refused the anonymous request (expected).
+            case "$code" in 200|401) ;; *) fail=1 ;; esac
+          done
+          if [ "$fail" = 1 ]; then
+            echo "::error::Supabase did not answer normally. If the project is paused, restore it in the dashboard."
+            exit 1
+          fi
+
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::Backup skipped: add SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets (docs/OPERATIONS.md §1)."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dump roles, schema and data
+        if: steps.check.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p dump
+          cli="npx --yes supabase@3.6.0"
+          $cli db dump --remote="$SUPABASE_DB_URL" --role-only -f dump/roles.sql
+          $cli db dump --remote="$SUPABASE_DB_URL" -f dump/schema.sql
+          $cli db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy \
+            -x storage.buckets_vectors -x storage.vector_indexes -f dump/data.sql
+          # A dump without the core tables is a failed backup, not an empty one.
+          grep -Eq 'CREATE TABLE (IF NOT EXISTS )?"?public"?\."?organizations"?' dump/schema.sql
+          grep -Eq '(COPY|INSERT INTO) "?public"?\."?organizations"?' dump/data.sql
+          grep -Eq '(COPY|INSERT INTO) "?auth"?\."?users"?' dump/data.sql
+          wc -c dump/*.sql
+
+      - name: Encrypt
+        if: steps.check.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          name="solarops-db-$(date -u +%Y-%m-%dT%H%MZ)"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          tar -czf "$name.tar.gz" -C dump .
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz"
+          rm -rf dump "$name.tar.gz"
+          ls -l "$name.tar.gz.gpg"
+
+      - name: Upload encrypted backup
+        if: steps.check.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

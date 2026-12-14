@@ -82,6 +82,7 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Data: Owners export all company data (Settings → Data) and can delete the company; everyone can download their own data and delete their account (`/app/account`).
 - Built-in error log for browser errors (`app_errors`), with an error screen that reports and offers retry.
 - Operations runbook: `docs/OPERATIONS.md` (backups, restore drill, scheduled jobs, monitoring, secrets, incidents).
+- Free-plan safety net: `.github/workflows/database.yml` keeps the Supabase project awake daily and, once two repository secrets are added, stores an encrypted nightly database dump for 30 days.
 
 ## Checks
 ```bash
