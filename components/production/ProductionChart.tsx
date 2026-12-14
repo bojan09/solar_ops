@@ -27,11 +27,13 @@ export function ProductionChart({ points, lang, labels, title }: Props) {
     const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))));
     ro.observe(el); return () => ro.disconnect();
   }, []);
-  const PAD = padFor(W); const narrow = W < 480;
   const fmt = (n: number) => formatNumber(Math.round(n), lang);
+  const top = useMemo(() => niceMax(Math.max(1, ...points.map((p) => Math.max(p.kwh ?? 0, p.expected))) * 1.05), [points]);
+  // The left margin fits the widest tick label (11px text ≈ 6.6px a character), so "10.000" is never cut.
+  const labelW = Math.ceil(formatNumber(top, lang).length * 6.6) + 12;
+  const PAD = { ...padFor(W), l: Math.max(padFor(W).l, labelW) }; const narrow = W < 480;
   const { band, barW, x, y, ticks, refPath, lastRef } = useMemo(() => {
-    const P = padFor(W);
-    const top = niceMax(Math.max(1, ...points.map((p) => Math.max(p.kwh ?? 0, p.expected))) * 1.05);
+    const P = { ...padFor(W), l: Math.max(padFor(W).l, labelW) };
     const iw = W - P.l - P.r; const ih = H - P.t - P.b;
     const band = iw / Math.max(points.length, 1);
     const barW = Math.min(24, Math.max(2, band - 2));
@@ -42,7 +44,7 @@ export function ProductionChart({ points, lang, labels, title }: Props) {
     let d = '';
     points.forEach((p, i) => { const x0 = P.l + i * band; const yy = y(p.expected); d += `${i === 0 ? 'M' : 'L'}${x0},${yy} L${x0 + band},${yy} `; });
     return { band, barW, x, y, ticks, refPath: d.trim(), lastRef: points.at(-1)?.expected ?? 0 };
-  }, [points, W]);
+  }, [points, W, top, labelW]);
   const base = y(0);
   const bar = (i: number, v: number) => {
     const h = Math.max(0, base - y(v)); const r = Math.min(4, h, barW / 2); const x0 = x(i) - barW / 2;

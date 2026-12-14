@@ -22,7 +22,7 @@ npm run dev                  # http://localhost:3000
 In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 
 ## Front door (phase 1c)
-- `/` landing page: animated hero (live plant preview), features, roles, how it works, demo screenshots, FAQ.
+- `/` landing page: animated hero (live plant preview, parallax scene), features with small looping demos, roles, a scroll story (alarm → fault → work order → field → closed → lost money; pinned mock screen on desktop, inline on phones), how it works, screenshots of the real app, FAQ. All motion is CSS or IntersectionObserver plus `motion` in the hero, and stops under reduced motion.
 - `/sign-up` and `/sign-in`: same passwordless flow (Google or email link/code), different wording; consent line on sign-up.
 - `/privacy`, `/terms`: **drafts** with `[placeholders]` for the operator's details; `noindex` until reviewed.
 - Signed-in shell: sidebar on desktop, top bar + bottom navigation on phones; light/dark follows the system.
@@ -31,7 +31,8 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Tokens in `app/globals.css` (`:root` light, `prefers-color-scheme: dark`), mapped to Tailwind via `@theme inline`. Components use tokens, never raw hex.
 - Font: Onest (variable, Latin + Cyrillic), self-hosted with `next/font`.
 - Motion: CSS keyframes (transform/opacity only) + Motion (`motion/react`, `LazyMotion` + `m`) only in the hero preview. Everything stops under `prefers-reduced-motion`.
-- Scroll reveal: `components/landing/Reveal.tsx` (IntersectionObserver, no library); use `data-reveal` only below the fold.
+- Scroll reveal: `components/landing/Reveal.tsx` (IntersectionObserver, no library); use `data-reveal` only below the fold. It also feeds the cursor spotlight on `[data-spot]` cards.
+- Company overview (`/app/<orgId>`): needs-attention list, KPI tiles (production with 30-day trend, downtime loss, work orders by stage, faults by severity), 30-day production chart for all plants, plant health list (% of expected), active work orders and upcoming deadlines. Chart colours are `--viz-*` tokens validated for both themes (dataviz palette).
 - Numbers: `lib/format.ts` (deterministic; `Intl` 'mk-MK' differs between browsers and breaks hydration).
 - Copy: `lib/i18n.ts` (app), `lib/copy/landing.ts`, `lib/copy/legal.ts` (mk source, en mirror, type-checked).
 
@@ -61,7 +62,7 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Production (`/app/<orgId>/production`): daily production per plant imported from portal reports (FusionSolar plant report, SMA energy per day, any CSV/XLSX; unit read from the header) or entered by hand; per-plant table and chart against expected (kWp × monthly yield from Settings), ratio, days with data.
 - Lost energy: estimated from critical faults (stops), weighted by daylight in Skopje; a stop under a stopped parent is not counted twice. In kWh and denars (tariff from Settings).
 - Deadlines (`/app/<orgId>/deadlines`): insurance, grid contract, permits, inspections… recorded by the Owner, plus equipment warranties; grouped overdue / 30 / 90 days / later.
-- Overview: production this month vs expected, loss in the last 30 days, alarms to review, deadlines due in 30 days.
+- Overview: what needs attention, production this month vs expected with trend, downtime loss, work orders by stage, faults by severity, 30-day chart, plant health, upcoming deadlines.
 
 ## Phase 5 (offline field work)
 - Field mode (`/app/<orgId>/field`, technicians' main tab on phones): own open work orders and fault reporting, usable without internet. Work data lives in the phone's IndexedDB (snapshot refreshed when online); the page holds none.

@@ -264,6 +264,15 @@ export async function dailyOf(plantId: string, from: string, to: string) {
   return (data ?? []).map((r) => ({ day: r.day, kwh: Number(r.kwh), source: r.source }));
 }
 
+// Company-wide daily totals (all plants), for the overview chart: day → kWh, and which plants reported in the window.
+export async function orgDailyOf(orgId: string, from: string, to: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from('production_daily').select('day, kwh, plant_id').eq('org_id', orgId).gte('day', from).lte('day', to).limit(20000);
+  const byDay = new Map<string, number>(); const plants = new Set<string>();
+  for (const r of data ?? []) { byDay.set(r.day, (byDay.get(r.day) ?? 0) + Number(r.kwh)); plants.add(r.plant_id); }
+  return { byDay, plants };
+}
+
 export async function downtimeOf(orgId: string, fromIso: string) {
   const supabase = await createClient();
   const { data } = await supabase.rpc('downtime', { p_org: orgId, p_from: fromIso });

@@ -33,6 +33,11 @@
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 1px rgb(15 23 42 / 0.04);
   --shadow-md: 0 8px 24px -8px rgb(15 23 42 / 0.14), 0 2px 6px rgb(15 23 42 / 0.05);
   --shadow-lg: 0 24px 60px -20px rgb(7 18 38 / 0.35);
+  /* Charts (dataviz palette, validated against --surface in both themes): work-order stages are an ordinal blue
+     ramp; fault severity uses the fixed status steps, always shown with a label. */
+  --viz-stage-1: #84b9f3; --viz-stage-2: #257de0; --viz-stage-3: #0f4a96;
+  --viz-critical: #dc3c3d; --viz-serious: #f18a59; --viz-warning: #fbb315;
+  --viz-muted: #b6c2d1;
   color-scheme: light;
 }
 
@@ -62,6 +67,8 @@
     --danger-soft: #2f0d0d;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 10px 30px -10px rgb(0 0 0 / 0.6);
+    --viz-stage-1: #1757ac; --viz-stage-2: #338ced; --viz-stage-3: #9dc8f7;
+    --viz-muted: #3d4f6e;
     color-scheme: dark;
   }
 }
@@ -190,6 +197,37 @@ body { background: var(--page); color: var(--ink); }
 .shimmer { position: relative; overflow: hidden; }
 .shimmer::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); animation: shimmer 5s ease-in-out infinite; animation-delay: var(--d, 0ms); pointer-events: none; }
 
+/* ── Landing motion, round 2 (transform / opacity only; all off under reduced motion) ─────────────────────────── */
+/* Feature cards: small loops that show what the feature does. */
+@keyframes chip-seq { 0%, 22%, 100% { background: var(--surface-2); border-color: var(--line); } 6%, 16% { background: var(--brand-soft); border-color: color-mix(in oklab, var(--brand) 45%, transparent); } }
+.chip-seq { animation: chip-seq 4.8s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+@keyframes travel { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+.travel { animation: travel 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@keyframes check-in { 0%, 8% { opacity: 0.25; transform: scale(0.6); } 16%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.25; transform: scale(0.6); } }
+.check-in { animation: check-in 4s var(--ease-out-expo) infinite; animation-delay: var(--d, 0ms); }
+@keyframes soft-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--warn) 35%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--warn) 0%, transparent); } }
+.soft-pulse { animation: soft-pulse 2.4s ease-in-out infinite; }
+/* "How it works": the connector draws itself when it scrolls in. */
+.js-reveal [data-reveal].draw-x { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease-out-expo); transition-delay: 200ms; }
+.js-reveal [data-reveal].draw-x.is-in { transform: scaleX(1); }
+/* Cursor spotlight on cards ([data-spot]; the Reveal script feeds --mx/--my on fine pointers). */
+[data-spot] { position: relative; isolation: isolate; }
+[data-spot]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--brand) 10%, transparent), transparent 70%); }
+[data-spot]:hover::before { opacity: 1; }
+/* Primary button shine on hover. */
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after { content: ""; position: absolute; inset: 0; width: 45%; transform: translateX(-160%) skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent); pointer-events: none; }
+.btn-shine:hover::after { transition: transform 0.7s var(--ease-out-expo); transform: translateX(320%) skewX(-18deg); }
+/* Hero plant scene drifts slower than the page (scroll-driven, no JS; browsers without support keep it still). */
+@supports (animation-timeline: scroll()) {
+  @keyframes drift { to { transform: translateY(90px); } }
+  .parallax { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+}
+/* Scroll story panels. */
+.story-panel { transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo); }
+.story-panel[data-on="false"] { opacity: 0; transform: translateY(16px) scale(0.98); pointer-events: none; }
+
 /* FAQ accordion (native details): rotate the icon, fade the answer in. */
 .faq summary { list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
@@ -202,6 +240,9 @@ body { background: var(--page); color: var(--ink); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .js-reveal [data-reveal] { opacity: 1; transform: none; }
   .shimmer::after { display: none; }
+  .parallax, .travel, .chip-seq, .check-in, .soft-pulse { animation: none !important; }
+  .js-reveal [data-reveal].draw-x { transform: none; }
+  .btn-shine::after { display: none; }
 }
 
 /* Map pins (Leaflet div icons). */

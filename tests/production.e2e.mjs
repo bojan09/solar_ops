@@ -83,11 +83,11 @@ test('production, deadlines, yield table and dashboard', async () => {
   assert.ok(await p.isVisible('section:has(h2:has-text("Во 30 дена")) li:has-text("Осигурување PR01")'));
   assert.ok(await p.isVisible('text=уште 10 дена'));
 
-  // Dashboard: production and deadline tiles.
+  // Dashboard: production tile and the upcoming deadlines list.
   await p.goto(org);
   const prodTile = p.locator('a:has-text("Производство овој месец")');
   assert.ok(await prodTile.isVisible());
-  assert.match(await p.locator('a:has-text("Рокови во 30 дена")').textContent(), /1/);
+  assert.ok(await p.isVisible('section[aria-labelledby="dl-h"] li:has-text("Осигурување PR01") >> text=за 10 дена'));
 
   await p.goto(`${org}/deadlines`);
   await p.click('li:has-text("Осигурување PR01") button:has-text("Завршено")');

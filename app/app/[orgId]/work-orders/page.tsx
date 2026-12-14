@@ -33,7 +33,7 @@ export default async function WorkOrders({ params, searchParams }: { params: Pro
       {okMsg && <p className="ok" role="status">{okMsg}</p>}
       {sp.oe && <p className="error" role="alert">{c.err[sp.oe] ?? c.err.generic}</p>}
       {owner && plants.length > 0 && (
-        <details className="card p-0">
+        <details id="new" className="card p-0" open={sp.new === '1'}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center px-6 font-semibold text-brand [&::-webkit-details-marker]:hidden">+ {c.newOrder}</summary>
           <div className="border-t border-line p-6"><CreateOrderForm c={c} orgId={orgId} back={base} plants={plants} people={assignees} /></div>
         </details>
