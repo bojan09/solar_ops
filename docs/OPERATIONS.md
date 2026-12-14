@@ -44,7 +44,7 @@ project (§4), set up Google sign-in and SMTP (§1a). Point a local `.env.local`
 sign in, open a plant, a work order and production; run `supabase/tests/*.test.sql` there (each rolls back).
 Write down how long it took, then delete the copy.
 
-## 1a. Sign-in emails (free)
+## 1a. E-mail: sign-in, invitations, notifications (free)
 
 Supabase's built-in mailer only delivers to members of the Supabase **team** (and only a few per hour). Until a custom
 SMTP sender is set, customers can sign in with **Google only**: email codes and links will not arrive.
@@ -55,6 +55,30 @@ Authentication → Emails → SMTP settings: host `smtp.gmail.com`, port `465`, 
 password = the app password, sender name `SolarOps`. Gmail allows roughly 500 messages a day.
 Enter the app password only in the dashboard, never in chat, code or a commit. Once a domain exists, switch the sender to it.
 
+**Invitations and notifications by e-mail** use the same Gmail account through the Edge Function `notify-email`.
+Supabase Dashboard → Edge Functions → Secrets → add:
+
+| Secret | Value |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `465` (Edge Functions cannot use 25 or 587) |
+| `SMTP_USER` | the Gmail address |
+| `SMTP_PASS` | the app password |
+| `SMTP_FROM` | optional, `SolarOps <that Gmail address>` |
+| `APP_URL` | optional, the app's address once it changes from `https://solar-ops-psi.vercel.app` (also set `NEXT_PUBLIC_SITE_URL` in Vercel) |
+
+What is sent: a new work order to its assignee, critical faults and the daily summary to owners, and e-mail invitations.
+Everyone can switch notification e-mails off on their Account page. Messages are queued in `private.email_outbox`
+and sent within 5 minutes; until the secrets exist they wait a day and expire (invitation links are still shown to the
+owner to share). Check: invite your own second address from Team → by e-mail, then
+
+```sql
+select id, kind, created_at, sent_at, attempts, last_error from private.email_outbox order by id desc limit 10;
+```
+
+The Gmail connection was tested from the Edge runtime (TLS on 465, login reached). The leftover test function
+`email-selftest` only answers 410 and can be deleted (Edge Functions → email-selftest → Delete).
+
 ## 2. Scheduled jobs (pg_cron)
 
 | Job | When (UTC) | What | Check |
@@ -64,6 +88,8 @@ Enter the app password only in the dashboard, never in chat, code or a commit. O
 | `client-ops-purge` | 03:41 | offline operation ids older than 30 days | — |
 | `notifications-purge` | 03:23 | notifications older than 90 days | — |
 | `app-errors-purge` | 03:37 | browser error log older than 30 days | — |
+| `email-send` | every 5 min | wakes `notify-email` when e-mail is waiting; expires day-old messages | `select kind, sent_at, last_error from private.email_outbox order by id desc limit 10;` |
+| `email-outbox-purge` | 03:47 | e-mail outbox rows older than 7 days | — |
 
 Failed runs: `select jobname, status, return_message, start_time from cron.job_run_details d join cron.job j using (jobid) where status <> 'succeeded' order by start_time desc limit 20;`
 

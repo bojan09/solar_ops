@@ -83,6 +83,9 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Built-in error log for browser errors (`app_errors`), with an error screen that reports and offers retry.
 - Operations runbook: `docs/OPERATIONS.md` (backups, restore drill, scheduled jobs, monitoring, secrets, incidents).
 - Accessibility suite (`tests/a11y.e2e.mjs`): axe-core WCAG 2.1 A/AA on every main page, desktop light/dark and phone; fails on serious or critical findings.
+- E-mail (free, Gmail SMTP): sign-in codes via Supabase Auth SMTP; invitations and notifications (assigned work order, critical fault, daily summary) via `private.email_outbox` and the Edge Function `notify-email`, sent within 5 minutes once its SMTP secrets exist; each person can switch notification e-mails off on the Account page. Setup: `docs/OPERATIONS.md` §1a.
+- Legal pages read the operator's details from `LEGAL_*` environment variables (`lib/legal-entity.ts`); the draft notice and `noindex` go away once all are set and `LEGAL_REVIEWED=1`.
+- CI (`.github/workflows/ci.yml`): typecheck, lint and build on every push and pull request.
 - Free-plan safety net: `.github/workflows/database.yml` keeps the Supabase project awake daily and, once two repository secrets are added, stores an encrypted nightly database dump for 30 days.
 
 ## Checks
@@ -95,4 +98,4 @@ The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`
 ## Deploy (Vercel)
 Vercel project from this repo, framework Next.js, root directory = repo root. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (both public).
 
-Supabase dashboard setup: Auth → URL configuration (Site URL + `https://<domain>/auth/callback`), Google provider, custom SMTP (Resend), and `{{ .Token }}` in the magic-link email template for the code fallback.
+Supabase dashboard setup: Auth → URL configuration (Site URL + `https://<domain>/auth/callback`), Google provider, custom SMTP (free: Gmail app password, `docs/OPERATIONS.md` §1a), and `{{ .Token }}` in the magic-link email template for the code fallback.

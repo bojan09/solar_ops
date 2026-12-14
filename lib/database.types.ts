@@ -46,9 +46,9 @@ export type Database = {
       alarms: { Row: AlarmRow; Insert: never; Update: never; Relationships: [] };
       attachments: { Row: { id: string; org_id: string; owner_kind: string; owner_id: string; path: string; mime: string; size_bytes: number; caption: string | null; created_at: string; created_by: string | null }; Insert: { org_id: string; owner_kind: string; owner_id: string; path: string; mime: string; size_bytes: number; caption?: string | null }; Update: { caption?: string | null }; Relationships: [] };
       profiles: {
-        Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string; lang: string };
+        Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string; lang: string; email_notify: boolean };
         Insert: { created_at?: string; email?: string | null; full_name?: string | null; id: string; phone?: string | null; updated_at?: string };
-        Update: { created_at?: string; email?: string | null; full_name?: string | null; id?: string; phone?: string | null; updated_at?: string; lang?: string };
+        Update: { created_at?: string; email?: string | null; full_name?: string | null; id?: string; phone?: string | null; updated_at?: string; lang?: string; email_notify?: boolean };
         Relationships: [];
       };
     };

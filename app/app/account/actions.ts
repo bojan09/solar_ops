@@ -19,3 +19,11 @@ export async function deleteCompany(fd: FormData) {
   if (error) redirect(`/app/${orgId}/settings?de=${err(error)}#danger`);
   redirect('/app?new=1&deleted=1');
 }
+
+export async function setEmailNotify(fd: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/sign-in?next=%2Fapp%2Faccount');
+  const { error } = await supabase.from('profiles').update({ email_notify: fd.get('on') === '1' }).eq('id', user.id);
+  redirect(error ? '/app/account?e=generic' : '/app/account?saved=mail#mail');
+}

@@ -1,0 +1,39 @@
+# Checks every push to main and every pull request: types, lint, production build.
+# The end-to-end suites (tests/*.e2e.mjs) need the real database and the E2E_PW secret, so they run on demand only
+# (see README → Checks).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # Public values (they ship in the web app); the build reads them.
+      NEXT_PUBLIC_SUPABASE_URL: https://uvcirzqgxiurotiqwneq.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_4ti33GlAQtm_eZC4dCrqtg_RDZlrT6M
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npx next build

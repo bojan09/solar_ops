@@ -29,7 +29,7 @@ Alternative considered: a custom Node API + Postgres — more control, more to o
 
 ## Decided stack (2026-12-08)
 Next.js on Vercel, Supabase (Postgres, Auth, Storage, Edge Functions), Tailwind CSS.
-- **Email: Resend.** Free plan 100 emails/day, 3,000/month (check Resend's pricing page before launch).
+- **Email:** decided later: free Gmail SMTP (app password) until a domain exists, see `docs/OPERATIONS.md` §1a. Original plan: **Resend.** Free plan 100 emails/day, 3,000/month (check Resend's pricing page before launch).
   **Must-do:** connect Resend as Supabase Auth's custom SMTP. Without it, Supabase's built-in mailer only sends to members
   of the Supabase team, 2 emails per hour, so sign-up and invitation emails fail for real users. With custom SMTP the
   default auth-email limit is 30 per hour, adjustable in Auth → Rate Limits. Domain DNS (SPF, DKIM) set up in Resend.

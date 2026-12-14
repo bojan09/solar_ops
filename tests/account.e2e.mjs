@@ -1,5 +1,5 @@
 // End-to-end: company export (owner only), personal export, account deletion refused while last owner with members,
-// delete company (wrong name refused, exact name deletes it), security headers present.
+// e-mail notification switch, delete company (wrong name refused, exact name deletes it), security headers present.
 // Needs `npm run build` and E2E_PW; run tests/cleanup.sql first.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,6 +51,13 @@ test('exports, account guard, delete company, headers', async () => {
   const mine = await (await p.request.get(`${BASE}/app/account/export`)).json();
   assert.equal(mine.email, 'e2e-owner@solarops.test');
   assert.ok(mine.memberships.some((m) => m.organizations?.name === 'E2E Бришење ДООЕЛ'));
+  // E-mail notifications: on by default, the person switches them off and on again.
+  assert.ok(await p.isVisible('#mail-h:has-text("Вклучени")'));
+  await p.click('#mail button:has-text("Исклучи")');
+  await p.waitForURL(/saved=mail/);
+  assert.ok(await p.isVisible('#mail-h:has-text("Исклучени")'));
+  await p.click('#mail button:has-text("Вклучи")');
+  await p.waitForSelector('#mail-h:has-text("Вклучени")');
   // Last owner of a company with a technician: deleting the account is refused.
   await p.fill('#acc-confirm', 'e2e-owner@solarops.test');
   await p.click('form:has(#acc-confirm) button[type="submit"]');

@@ -11,6 +11,8 @@ const mk = {
   typeName: 'За потврда, напишете го точното име на компанијата', saving: 'Се брише…',
   err: { confirm: 'Внесеното не се совпаѓа.', last_owner: 'Вие сте единствен сопственик на компанија со други членови. Направете друг член сопственик или избришете ја компанијата.', forbidden: 'Немате дозвола за ова.', generic: 'Не успеа. Обидете се повторно.' } as Record<string, string>,
   deleted: 'Компанијата е избришана.',
+  mail: 'Известувања по е-пошта', mailLead: 'Нов налог за вас, критичен дефект и дневен преглед (за сопственици), испратени и на е-пошта.',
+  mailOn: 'Вклучени', mailOff: 'Исклучени', mailTurnOn: 'Вклучи', mailTurnOff: 'Исклучи', mailSaved: 'Зачувано.',
 };
 export type AccountCopy = typeof mk;
 
@@ -24,5 +26,7 @@ const en: AccountCopy = {
   typeName: 'To confirm, type the exact company name', saving: 'Deleting…',
   err: { confirm: 'What you typed does not match.', last_owner: 'You are the only owner of a company with other members. Make another member an owner or delete the company.', forbidden: 'You do not have permission for this.', generic: 'That did not work. Try again.' },
   deleted: 'The company was deleted.',
+  mail: 'E-mail notifications', mailLead: 'A new work order for you, a critical fault and the daily summary (for owners), also sent by e-mail.',
+  mailOn: 'On', mailOff: 'Off', mailTurnOn: 'Turn on', mailTurnOff: 'Turn off', mailSaved: 'Saved.',
 };
 export const accountCopy = (lang: Lang) => (lang === 'en' ? en : mk);

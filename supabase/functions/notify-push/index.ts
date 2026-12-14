@@ -6,7 +6,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import webpush from 'npm:web-push@3.6.7';
 
-const SUBJECT = 'https://solar-ops-psi.vercel.app';
+// VAPID contact: the app's address (secret APP_URL, shared with notify-email).
+const SUBJECT = (Deno.env.get('APP_URL') || 'https://solar-ops-psi.vercel.app').replace(/\/+$/, '');
 
 function adminKey() {
   const keys = Deno.env.get('SUPABASE_SECRET_KEYS');
