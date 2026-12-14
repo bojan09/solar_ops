@@ -35,10 +35,12 @@ export type Database = {
       equipment: { Row: EquipmentRow; Insert: Partial<EquipmentRow> & { org_id: string; model_id: string }; Update: Partial<EquipmentRow>; Relationships: [] };
       installations: { Row: InstallationRow; Insert: Partial<InstallationRow> & { org_id: string; equipment_id: string; position_id: string }; Update: Partial<InstallationRow>; Relationships: [] };
       contacts: { Row: ContactRow; Insert: Partial<ContactRow> & { org_id: string; name: string }; Update: Partial<ContactRow>; Relationships: [] };
-      org_settings: { Row: { org_id: string; tariff_mkd_mwh: number; priority_thresholds: { medium: number; high: number; critical: number }; fault_counter: number; wo_counter: number; alarm_auto_fault: string[]; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
+      org_settings: { Row: { org_id: string; tariff_mkd_mwh: number; priority_thresholds: { medium: number; high: number; critical: number }; fault_counter: number; wo_counter: number; alarm_auto_fault: string[]; yield_kwh_kwp_day: number[]; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
       faults: { Row: FaultRow; Insert: never; Update: never; Relationships: [] };
       work_orders: { Row: WorkOrderRow; Insert: never; Update: never; Relationships: [] };
       wo_events: { Row: WoEventRow; Insert: never; Update: never; Relationships: [] };
+      production_daily: { Row: { id: string; org_id: string; plant_id: string; day: string; kwh: number; source: string; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
+      deadlines: { Row: DeadlineRow; Insert: { org_id: string; plant_id?: string | null; kind: string; title: string; due_date: string; notes?: string | null }; Update: { plant_id?: string | null; kind?: string; title?: string; due_date?: string; notes?: string | null; done_at?: string | null }; Relationships: [] };
       alarms: { Row: AlarmRow; Insert: never; Update: never; Relationships: [] };
       attachments: { Row: { id: string; org_id: string; owner_kind: string; owner_id: string; path: string; mime: string; size_bytes: number; caption: string | null; created_at: string; created_by: string | null }; Insert: { org_id: string; owner_kind: string; owner_id: string; path: string; mime: string; size_bytes: number; caption?: string | null }; Update: { caption?: string | null }; Relationships: [] };
       profiles: {
@@ -55,6 +57,12 @@ export type Database = {
       create_organization: { Args: { p_name: string }; Returns: { org_id: string; org_name: string }[] };
       install_equipment: { Args: { p_position: string; p_equipment: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
       remove_equipment: { Args: { p_position: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
+      set_yield_table: { Args: { p_org: string; p_values: number[] }; Returns: undefined };
+      import_production: { Args: { p_plant: string; p_source: string; p_rows: { day: string; kwh: number }[] }; Returns: { rows: number; created: number; updated: number } };
+      delete_production: { Args: { p_plant: string; p_day: string }; Returns: undefined };
+      plant_performance: { Args: { p_org: string; p_from: string; p_to: string }; Returns: { plant_id: string; kwp: number; days: number; actual_kwh: number; expected_kwh: number; ratio: number | null; expected_period_kwh: number }[] };
+      downtime: { Args: { p_org: string; p_from: string }; Returns: { fault_id: string; plant_id: string; position_id: string | null; ancestors: string[]; kwp: number; start_at: string; end_at: string | null }[] };
+      warranty_deadlines: { Args: { p_org: string; p_grace_days?: number }; Returns: { plant_id: string | null; model: string; due_date: string; units: number }[] };
       import_alarms: { Args: { p_plant: string; p_source: string; p_file: string; p_rows: Record<string, unknown>[] }; Returns: Record<string, number> };
       review_alarm: { Args: { p_alarm: string; p_decision: string; p_reason?: string | null }; Returns: string | null };
       assign_alarm: { Args: { p_alarm: string; p_position: string }; Returns: undefined };
@@ -111,4 +119,9 @@ export type AlarmRow = {
   serial: string | null; device: string | null; code: string | null; name: string; severity: 'critical' | 'major' | 'minor' | 'warning'; dedupe_key: string;
   position_id: string | null; equipment_id: string | null; matched_by: 'serial' | 'name' | 'manual' | null; status: 'review' | 'fault' | 'dismissed';
   fault_id: string | null; decided_by: string | null; decided_at: string | null; dismiss_reason: string | null; created_by: string | null; created_at: string;
+};
+
+export type DeadlineRow = {
+  id: string; org_id: string; plant_id: string | null; kind: string; title: string; due_date: string; notes: string | null; done_at: string | null;
+  created_at: string; created_by: string | null; updated_at: string; updated_by: string | null;
 };

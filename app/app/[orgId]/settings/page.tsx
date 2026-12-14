@@ -7,6 +7,9 @@ import { membershipIn, settingsOf } from '@/lib/data';
 import { SubmitButton } from '@/components/SubmitButton';
 import { updateSettings } from '../ops/actions';
 import { setAutoFault } from '../alarms/actions';
+import { setYieldTable } from '../production/actions';
+import { productionCopy } from '@/lib/copy/production';
+import { formatNumber } from '@/lib/format';
 import { alarmsCopy } from '@/lib/copy/alarms';
 import { ALARM_SEVERITIES } from '@/lib/alarms';
 
@@ -24,6 +27,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
   const c = opsCopy(lang);
   const s = await settingsOf(orgId);
   const a = alarmsCopy(lang);
+  const pc = productionCopy(lang);
   const n = (k: string, label: string, v: number) => (
     <div><label className="label" htmlFor={`st-${k}`}>{label}</label><input id={`st-${k}`} name={k} inputMode="decimal" required defaultValue={String(v)} className="input tabular" /></div>
   );
@@ -31,13 +35,23 @@ export default async function Settings({ params, searchParams }: { params: Promi
     <div className="flex max-w-3xl flex-col gap-6">
       <header><h1 className="text-3xl font-semibold tracking-tight">{c.settings}</h1><p className="mt-1 text-ink-2">{c.settingsLead}</p></header>
       {sp.ook && <p className="ok" role="status">{c.done[sp.ook]}</p>}
-      {sp.oe && <p className="error" role="alert">{c.err[sp.oe] ?? c.err.generic}</p>}
+      {sp.oe && <p className="error" role="alert">{c.err[sp.oe] ?? pc.err[sp.oe] ?? c.err.generic}</p>}
       <form action={updateSettings} className="card grid gap-4 p-6 sm:grid-cols-3">
         <input type="hidden" name="orgId" value={orgId} />
         <div className="sm:col-span-3">{n('tariff', c.tariff, s.tariff)}</div>
         <p className="font-semibold sm:col-span-3">{c.thresholds}</p>
         {n('medium', c.thMedium, s.thresholds.medium)}{n('high', c.thHigh, s.thresholds.high)}{n('critical', c.thCritical, s.thresholds.critical)}
         <div className="flex justify-end sm:col-span-3"><SubmitButton pending={c.saving} className="btn btn-primary">{c.save}</SubmitButton></div>
+      </form>
+      <form action={setYieldTable} className="card flex flex-col gap-4 p-6">
+        <input type="hidden" name="orgId" value={orgId} />
+        <div><h2 className="text-lg font-semibold">{pc.yieldTitle}</h2><p className="mt-1 text-sm text-ink-2">{pc.yieldLead}</p></div>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {pc.months.map((m, i) => (
+            <div key={m}><label className="label" htmlFor={`y${i}`}>{m}</label><input id={`y${i}`} name={`y${i}`} inputMode="decimal" required defaultValue={formatNumber(s.yieldTable[i], lang)} className="input tabular" /></div>
+          ))}
+        </div>
+        <div className="flex justify-end"><SubmitButton pending={c.saving} className="btn btn-primary">{c.save}</SubmitButton></div>
       </form>
       <form action={setAutoFault} className="card flex flex-col gap-4 p-6">
         <input type="hidden" name="orgId" value={orgId} />

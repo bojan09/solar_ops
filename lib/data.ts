@@ -190,7 +190,7 @@ export async function orderIn(orgId: string, id: string) {
 export async function settingsOf(orgId: string) {
   const supabase = await createClient();
   const { data } = await supabase.from('org_settings').select('*').eq('org_id', orgId).maybeSingle();
-  return { tariff: Number(data?.tariff_mkd_mwh ?? 5500), thresholds: data?.priority_thresholds ?? { medium: 2000, high: 10000, critical: 40000 }, alarmAutoFault: data?.alarm_auto_fault ?? ['critical', 'major'] };
+  return { tariff: Number(data?.tariff_mkd_mwh ?? 5500), thresholds: data?.priority_thresholds ?? { medium: 2000, high: 10000, critical: 40000 }, alarmAutoFault: data?.alarm_auto_fault ?? ['critical', 'major'], yieldTable: (data?.yield_kwh_kwp_day ?? [1.6, 2.4, 3.6, 4.4, 5.2, 5.8, 6.1, 5.6, 4.4, 3.2, 1.9, 1.4]).map(Number) };
 }
 
 // Display names for people (assignees, reporters, timeline actors) of one company.
@@ -235,4 +235,51 @@ export async function devicePositions(plantIds: string[]) {
   const supabase = await createClient();
   const { data } = await supabase.from('positions').select('id, plant_id, code, name').in('plant_id', plantIds).in('kind', ['inverter', 'device']).is('decommissioned_at', null).order('code').limit(2000);
   return (data ?? []) as { id: string; plant_id: string; code: string; name: string | null }[];
+}
+
+// ── Production, lost energy, deadlines ───────────────────────────────────────────────────────────────────────────
+import type { DeadlineRow } from '@/lib/database.types';
+export type Period = 'month' | 'last30' | 'prev' | 'year';
+export const PERIODS: Period[] = ['month', 'last30', 'prev', 'year'];
+
+// Calendar dates (YYYY-MM-DD) in plant time; `today` comes from todayIso().
+export function periodRange(p: Period, today: string) {
+  const [y, m] = today.split('-').map(Number);
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  if (p === 'last30') return { from: iso(new Date(Date.parse(today) - 29 * 86400000)), to: today };
+  if (p === 'prev') return { from: iso(new Date(Date.UTC(y, m - 2, 1))), to: iso(new Date(Date.UTC(y, m - 1, 0))) };
+  if (p === 'year') return { from: `${y}-01-01`, to: today };
+  return { from: `${today.slice(0, 7)}-01`, to: today };
+}
+
+export async function performanceOf(orgId: string, from: string, to: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('plant_performance', { p_org: orgId, p_from: from, p_to: to });
+  return (data ?? []).map((r) => ({ ...r, kwp: Number(r.kwp), actual_kwh: Number(r.actual_kwh), expected_kwh: Number(r.expected_kwh), ratio: r.ratio === null ? null : Number(r.ratio), expected_period_kwh: Number(r.expected_period_kwh) }));
+}
+
+export async function dailyOf(plantId: string, from: string, to: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from('production_daily').select('day, kwh, source').eq('plant_id', plantId).gte('day', from).lte('day', to).order('day').limit(400);
+  return (data ?? []).map((r) => ({ day: r.day, kwh: Number(r.kwh), source: r.source }));
+}
+
+export async function downtimeOf(orgId: string, fromIso: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('downtime', { p_org: orgId, p_from: fromIso });
+  return (data ?? []).map((r) => ({ ...r, kwp: Number(r.kwp) }));
+}
+
+export async function deadlinesOf(orgId: string, includeDone = false) {
+  const supabase = await createClient();
+  let q = supabase.from('deadlines').select('*, plants(code, name)').eq('org_id', orgId);
+  if (!includeDone) q = q.is('done_at', null);
+  const { data } = await q.order('due_date').limit(500);
+  return (data ?? []) as unknown as (DeadlineRow & { plants: { code: string; name: string } | null })[];
+}
+
+export async function warrantiesOf(orgId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('warranty_deadlines', { p_org: orgId, p_grace_days: 30 });
+  return data ?? [];
 }

@@ -55,12 +55,18 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Photos and PDFs on faults, work orders and equipment units: resized on the phone (max 1600 px JPEG) before upload, private bucket, signed links valid 1 hour.
 - Scan (`/app/<orgId>/scan`): camera QR scan (jsQR) or typed code → equipment unit.
 - Alarms (`/app/<orgId>/alarms`): import FusionSolar / SMA / any CSV-XLSX alarm export (columns guessed from en/es/de/mk headers, checked by the person; times read as Europe/Skopje). Critical and major alarms on a known device become faults (configurable in Settings); others wait for review: make a fault, link an unknown device, or dismiss with a reason. The export formats are not yet verified against real portal files.
-- Known gap: deleting a company leaves its Storage files; a cleanup job comes with phase 7.
+- Deleted records and companies: their files are removed within the hour (database queue + `storage-gc` Edge Function).
+
+## Phase 4 (production and money)
+- Production (`/app/<orgId>/production`): daily production per plant imported from portal reports (FusionSolar plant report, SMA energy per day, any CSV/XLSX; unit read from the header) or entered by hand; per-plant table and chart against expected (kWp × monthly yield from Settings), ratio, days with data.
+- Lost energy: estimated from critical faults (stops), weighted by daylight in Skopje; a stop under a stopped parent is not counted twice. In kWh and denars (tariff from Settings).
+- Deadlines (`/app/<orgId>/deadlines`): insurance, grid contract, permits, inspections… recorded by the Owner, plus equipment warranties; grouped overdue / 30 / 90 days / later.
+- Overview: production this month vs expected, loss in the last 30 days, alarms to review, deadlines due in 30 days.
 
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 
