@@ -197,6 +197,10 @@ body { background: var(--page); color: var(--ink); }
 .shimmer { position: relative; overflow: hidden; }
 .shimmer::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); animation: shimmer 5s ease-in-out infinite; animation-delay: var(--d, 0ms); pointer-events: none; }
 
+/* Loading skeleton: soft shimmer on the surface colour. */
+@keyframes skel { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.skel { border-radius: 0.75rem; background: var(--surface-2); animation: skel 1.4s ease-in-out infinite; }
+
 /* ── Landing motion, round 2 (transform / opacity only; all off under reduced motion) ─────────────────────────── */
 /* Feature cards: small loops that show what the feature does. */
 @keyframes chip-seq { 0%, 22%, 100% { background: var(--surface-2); border-color: var(--line); } 6%, 16% { background: var(--brand-soft); border-color: color-mix(in oklab, var(--brand) 45%, transparent); } }

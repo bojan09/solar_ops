@@ -64,6 +64,9 @@ test('technician reports, owner creates and assigns, technician completes, owner
   await t.goto(local(org));
   await t.waitForSelector('section[aria-labelledby="mine-h"] ul >> text=Инверторот е исклучен');
   await t.goto(local(woUrl));
+  // Money is for Owners only: the technician sees the energy estimate, never денари.
+  assert.ok(await t.isVisible('text=/kWh за 3 дена застој/'));
+  assert.ok(!(await t.content()).includes('ден.'), 'technician sees no денари');
   await t.click('button:has-text("Прифати")');
   await t.waitForSelector('.badge:has-text("Прифатен")');
   await t.click('button:has-text("Започни")');

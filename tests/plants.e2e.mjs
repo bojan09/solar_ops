@@ -1,7 +1,7 @@
 // End-to-end: plants (phase 2a). Needs `npm run build` and E2E_PW (see tests/helpers.mjs and tenancy.e2e.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, startServer, as } from './helpers.mjs';
+import { chromium, startServer, as, isNotFound } from './helpers.mjs';
 
 const PORT = 3108; const BASE = `http://localhost:${PORT}`;
 let server; let browser;
@@ -68,8 +68,10 @@ test('owner creates, maps, edits and deletes a plant; technician reads only', as
   await tc.page.goto(plantUrl.replace(/^https?:\/\/[^/]+/, BASE));
   assert.ok(await tc.page.isVisible('h1:has-text("Скопје – Илинден")'));
   assert.equal(await tc.page.locator('a:has-text("Уреди")').count(), 0);
-  assert.equal((await tc.page.goto(`${plantUrl}/edit`.replace(/^https?:\/\/[^/]+/, BASE))).status(), 404);
-  assert.equal((await tc.page.goto(`${org}/plants/new`.replace(/^https?:\/\/[^/]+/, BASE))).status(), 404);
+  assert.ok(await isNotFound(tc.page, await tc.page.goto(`${plantUrl}/edit`.replace(/^https?:\/\/[^/]+/, BASE))));
+  assert.ok(!(await tc.page.isVisible('#f-code')), 'technician gets no edit form');
+  assert.ok(await isNotFound(tc.page, await tc.page.goto(`${org}/plants/new`.replace(/^https?:\/\/[^/]+/, BASE))));
+  assert.ok(!(await tc.page.isVisible('#f-code')), 'technician gets no new-plant form');
 
   // Delete needs the code.
   await o.page.goto(`${plantUrl}#delete`);

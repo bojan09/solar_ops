@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+// Identifies this build. The browser keeps the value it loaded with; /version answers with the deployed one, so the
+// app can offer "New version available" after a deploy.
+const APP_VERSION = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || `local-${Date.now()}`;
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: APP_VERSION },
   // Every page depends on the signed-in user (cookies), so pages render per request; no Cache Components.
   cacheComponents: false,
   poweredByHeader: false,

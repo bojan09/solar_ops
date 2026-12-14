@@ -1,4 +1,5 @@
 // Reads through the signed-in user's session: Row Level Security decides what comes back.
+import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import type { Role, MembershipStatus } from '@/lib/database.types';
 
@@ -14,11 +15,12 @@ export async function myCompanies(userId: string): Promise<MyCompany[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function membershipIn(orgId: string, userId: string) {
+// Cached per request: the layout and the page both ask, the database is asked once.
+export const membershipIn = cache(async (orgId: string, userId: string) => {
   const supabase = await createClient();
   const { data } = await supabase.from('memberships').select('role, status').eq('org_id', orgId).eq('user_id', userId).maybeSingle();
   return data ? { role: data.role as Role, status: data.status as MembershipStatus } : null;
-}
+});
 
 export type Member = { userId: string; role: Role; status: MembershipStatus; joinedVia: string; createdAt: string; name: string | null; email: string | null; phone: string | null };
 
@@ -162,9 +164,12 @@ export async function faultIn(orgId: string, id: string) {
   return data as unknown as FaultListRow | null;
 }
 
+// Work-order columns readable by members (the loss in денари is Owner-only: woMoney).
+export const WO_COLS = 'id, org_id, number, plant_id, position_id, equipment_id, type, title, description, priority, status, assignee_id, due_date, est_kwp, est_loss_kwh, started_at, completed_at, closed_at, completion_note, created_at, created_by, updated_at';
+
 export async function ordersOf(orgId: string, opts: { filter?: 'active' | 'mine' | 'done' | 'all'; userId?: string; plant?: string; limit?: number } = {}) {
   const supabase = await createClient();
-  let q = supabase.from('work_orders').select('*, plants(code, name), positions(code)').eq('org_id', orgId);
+  let q = supabase.from('work_orders').select(`${WO_COLS}, plants(code, name), positions(code)`).eq('org_id', orgId);
   const f = opts.filter ?? 'active';
   if (f === 'active') q = q.in('status', ACTIVE_WO);
   if (f === 'done') q = q.in('status', ['closed', 'cancelled']);
@@ -178,7 +183,7 @@ export async function ordersOf(orgId: string, opts: { filter?: 'active' | 'mine'
 export async function orderIn(orgId: string, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data: wo } = await supabase.from('work_orders').select('*, plants(code, name), positions(code), equipment(id, serial, equipment_models(manufacturer, model))').eq('org_id', orgId).eq('id', id).maybeSingle();
+  const { data: wo } = await supabase.from('work_orders').select(`${WO_COLS}, plants(code, name), positions(code), equipment(id, serial, equipment_models(manufacturer, model))`).eq('org_id', orgId).eq('id', id).maybeSingle();
   if (!wo) return null;
   const [{ data: events }, { data: faults }] = await Promise.all([
     supabase.from('wo_events').select('*').eq('work_order_id', id).order('at'),
@@ -187,10 +192,28 @@ export async function orderIn(orgId: string, id: string) {
   return { wo: wo as unknown as OrderListRow & { equipment: { id: string; serial: string | null; equipment_models: { manufacturer: string; model: string } | null } | null }, events: (events ?? []) as WoEventRow[], faults: (faults ?? []) as Pick<FaultRow, 'id' | 'number' | 'title' | 'severity' | 'status'>[] };
 }
 
-export async function settingsOf(orgId: string) {
+type Thresholds = { medium: number; high: number; critical: number };
+// Company settings. Money (energy price, priority thresholds) only for Owners; null for everyone else.
+export const settingsOf = cache(async (orgId: string) => {
   const supabase = await createClient();
-  const { data } = await supabase.from('org_settings').select('*').eq('org_id', orgId).maybeSingle();
-  return { tariff: Number(data?.tariff_mkd_mwh ?? 5500), thresholds: data?.priority_thresholds ?? { medium: 2000, high: 10000, critical: 40000 }, alarmAutoFault: data?.alarm_auto_fault ?? ['critical', 'major'], yieldTable: (data?.yield_kwh_kwp_day ?? [1.6, 2.4, 3.6, 4.4, 5.2, 5.8, 6.1, 5.6, 4.4, 3.2, 1.9, 1.4]).map(Number) };
+  const [{ data }, money] = await Promise.all([
+    supabase.from('org_settings').select('alarm_auto_fault, yield_kwh_kwp_day').eq('org_id', orgId).maybeSingle(),
+    supabase.rpc('org_money', { p_org: orgId }),
+  ]);
+  const m = (money.error ? null : money.data) as { tariff: number | null; thresholds: Thresholds | null } | null;
+  return {
+    tariff: m ? Number(m.tariff ?? 5500) : null,
+    thresholds: m ? (m.thresholds ?? { medium: 2000, high: 10000, critical: 40000 }) : null,
+    alarmAutoFault: data?.alarm_auto_fault ?? ['critical', 'major'],
+    yieldTable: (data?.yield_kwh_kwp_day ?? [1.6, 2.4, 3.6, 4.4, 5.2, 5.8, 6.1, 5.6, 4.4, 3.2, 1.9, 1.4]).map(Number),
+  };
+});
+
+// A work order's estimated loss in денари (Owner only; null for everyone else).
+export async function woMoney(orgId: string, woId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('wo_money', { p_org: orgId, p_wo: woId });
+  return error || !data?.length ? null : (data[0].est_loss_mkd as number | null);
 }
 
 // Display names for people (assignees, reporters, timeline actors) of one company.

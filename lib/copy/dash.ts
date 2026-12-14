@@ -11,7 +11,7 @@ const mk = {
   } as Record<string, string>,
   kpi: {
     production: 'Производство овој месец', productionCtx: '{p}% од очекуваното', productionNone: 'Нема внесено производство',
-    loss: 'Загуба од застои', lossCtx: '≈ {mkd} ден. · последни 30 дена', lossNone: 'Нема застои во последните 30 дена',
+    loss: 'Загуба од застои', lossCtx: '≈ {mkd} ден. · последни 30 дена', lossCtxKwh: 'Последни 30 дена', lossNone: 'Нема застои во последните 30 дена',
     orders: 'Активни налози', ordersNone: 'Нема активни налози',
     faults: 'Отворени дефекти', faultsNone: 'Нема отворени дефекти',
     mine: 'Мои налози', mineOverdue: 'Мои задоцнети',
@@ -39,7 +39,7 @@ const en: DashCopy = {
   },
   kpi: {
     production: 'Production this month', productionCtx: '{p}% of expected', productionNone: 'No production entered',
-    loss: 'Loss from stops', lossCtx: '≈ {mkd} MKD · last 30 days', lossNone: 'No stops in the last 30 days',
+    loss: 'Loss from stops', lossCtx: '≈ {mkd} MKD · last 30 days', lossCtxKwh: 'Last 30 days', lossNone: 'No stops in the last 30 days',
     orders: 'Active work orders', ordersNone: 'No active work orders',
     faults: 'Open faults', faultsNone: 'No open faults',
     mine: 'My work orders', mineOverdue: 'My overdue',

@@ -2,6 +2,7 @@
 // the proxy refreshes the session and writes cookies on every request.
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 import type { Database } from '@/lib/database.types';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './env';
 
@@ -21,10 +22,10 @@ export async function createClient() {
   });
 }
 
-// The signed-in user's id and email, verified from the JWT (getClaims), or null.
-export async function currentUser() {
+// The signed-in user's id and email, verified from the JWT (getClaims), or null. Cached per request.
+export const currentUser = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const c = data?.claims;
   return c ? { id: String(c.sub), email: typeof c.email === 'string' ? c.email : '' } : null;
-}
+});

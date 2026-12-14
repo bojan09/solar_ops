@@ -88,7 +88,7 @@ export default async function Production({ params, searchParams }: { params: Pro
         <div className="card p-4"><p className="text-sm text-ink-2">{c.actual}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totActual)} <span className="text-base font-normal text-ink-3">kWh</span></p></div>
         <div className="card p-4"><p className="text-sm text-ink-2">{c.expected}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totExpected)} <span className="text-base font-normal text-ink-3">kWh</span></p></div>
         <div className="card p-4"><p className="text-sm text-ink-2">{c.ratio}</p><p className="mt-1 text-2xl font-semibold">{totRatio !== null ? `${Math.round(totRatio * 100)}%` : '—'}</p>{totRatio !== null && <Meter ratio={totRatio} className="mt-3 w-full" />}</div>
-        <div className="card p-4"><p className="text-sm text-ink-2">{c.loss}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totLoss)} <span className="text-base font-normal text-ink-3">kWh</span></p><p className="tabular text-sm text-ink-3">≈ {n(mkdOf(totLoss, settings.tariff))} ден.</p></div>
+        <div className="card p-4"><p className="text-sm text-ink-2">{c.loss}</p><p className="tabular mt-1 text-2xl font-semibold">{n(totLoss)} <span className="text-base font-normal text-ink-3">kWh</span></p>{settings.tariff !== null && <p className="tabular text-sm text-ink-3">≈ {n(mkdOf(totLoss, settings.tariff))} ден.</p>}</div>
       </section>
 
       <section className="card overflow-hidden p-0">

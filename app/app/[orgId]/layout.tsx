@@ -10,6 +10,7 @@ import { fieldCopy } from '@/lib/copy/field';
 import { notifyCopy } from '@/lib/copy/notify';
 import { Bell } from '@/components/notify/Bell';
 import { ErrorReporter } from '@/components/ErrorReporter';
+import { UpdateBar } from '@/components/UpdateBar';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
 import { membershipIn, unreadCount } from '@/lib/data';
@@ -23,7 +24,13 @@ export default async function OrgLayout({ children, params }: { children: React.
   if (!me || me.status !== 'active') notFound();
   const { t, lang } = await getDict();
   const supabase = await createClient();
-  const [{ data: org }, unread] = await Promise.all([supabase.from('organizations').select('name').eq('id', orgId).single(), unreadCount(orgId, user.id)]);
+  const [{ data: org }, unread, { data: act }] = await Promise.all([
+    supabase.from('organizations').select('name').eq('id', orgId).single(), unreadCount(orgId, user.id),
+    supabase.from('org_settings').select('activity_at').eq('org_id', orgId).maybeSingle(),
+  ]);
+  const upd = lang === 'en'
+    ? { changes: 'There are new changes.', refresh: 'Refresh', version: 'A new version of SolarOps is available.', update: 'Update' }
+    : { changes: 'Има нови промени.', refresh: 'Освежи', version: 'Достапна е нова верзија на SolarOps.', update: 'Ажурирај' };
   const nc = notifyCopy(lang);
   const bellLabel = unread ? nc.bell.replace('{n}', String(unread)) : nc.bellNone;
   const base = `/app/${orgId}`;
@@ -108,6 +115,7 @@ export default async function OrgLayout({ children, params }: { children: React.
       <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-12">{children}</main>
       <BottomNav items={bottom} label={t.navMenu} />
       <ErrorReporter />
+      <UpdateBar orgId={orgId} activityAt={act?.activity_at ?? null} l={upd} />
     </div>
   );
 }

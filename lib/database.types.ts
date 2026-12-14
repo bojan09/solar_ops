@@ -35,7 +35,7 @@ export type Database = {
       equipment: { Row: EquipmentRow; Insert: Partial<EquipmentRow> & { org_id: string; model_id: string }; Update: Partial<EquipmentRow>; Relationships: [] };
       installations: { Row: InstallationRow; Insert: Partial<InstallationRow> & { org_id: string; equipment_id: string; position_id: string }; Update: Partial<InstallationRow>; Relationships: [] };
       contacts: { Row: ContactRow; Insert: Partial<ContactRow> & { org_id: string; name: string }; Update: Partial<ContactRow>; Relationships: [] };
-      org_settings: { Row: { org_id: string; tariff_mkd_mwh: number; priority_thresholds: { medium: number; high: number; critical: number }; fault_counter: number; wo_counter: number; alarm_auto_fault: string[]; yield_kwh_kwp_day: number[]; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
+      org_settings: { Row: { org_id: string; activity_at: string; tariff_mkd_mwh: number; priority_thresholds: { medium: number; high: number; critical: number }; fault_counter: number; wo_counter: number; alarm_auto_fault: string[]; yield_kwh_kwp_day: number[]; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
       faults: { Row: FaultRow; Insert: never; Update: never; Relationships: [] };
       work_orders: { Row: WorkOrderRow; Insert: never; Update: never; Relationships: [] };
       wo_events: { Row: WoEventRow; Insert: never; Update: never; Relationships: [] };
@@ -85,7 +85,9 @@ export type Database = {
       wo_assign: { Args: { p_wo: string; p_assignee: string | null; p_due?: string | null; p_priority?: string | null }; Returns: undefined };
       wo_comment: { Args: { p_wo: string; p_note: string }; Returns: undefined };
       update_settings: { Args: { p_org: string; p_tariff: number; p_thresholds: Json }; Returns: undefined };
-      loss_preview: { Args: { p_plant: string; p_position?: string | null }; Returns: { kwp: number; kwh: number; mkd: number; priority: string }[] };
+      loss_preview: { Args: { p_plant: string; p_position?: string | null }; Returns: { kwp: number; kwh: number; mkd: number | null; priority: string }[] };
+      org_money: { Args: { p_org: string }; Returns: Json };
+      wo_money: { Args: { p_org: string; p_wo?: string | null }; Returns: { id: string; est_loss_mkd: number | null }[] };
       import_structure: { Args: { p_plant: string; p_rows: Json }; Returns: Json };
       import_units: { Args: { p_plant: string; p_rows: Json }; Returns: Json };
       plant_totals: { Args: { p_plant: string }; Returns: PlantTotals[] };
@@ -117,7 +119,7 @@ export type PlantTotals = { blocks: number; inverters: number; mppts: number; st
 export type ContactRow = Stamps & { id: string; org_id: string; kind: string; name: string; organisation: string | null; phone: string | null; phone2: string | null; email: string | null; notes: string | null; emergency: boolean; plant_ids: string[]; archived_at: string | null };
 
 export type FaultRow = { id: string; org_id: string; number: string; plant_id: string; position_id: string | null; equipment_id: string | null; title: string; description: string | null; severity: string; status: string; source: string; work_order_id: string | null; reported_by: string | null; reported_at: string; closed_at: string | null; close_note: string | null; alarm_key?: string | null };
-export type WorkOrderRow = { id: string; org_id: string; number: string; plant_id: string; position_id: string | null; equipment_id: string | null; type: string; title: string; description: string | null; priority: string; status: string; assignee_id: string | null; due_date: string | null; est_kwp: number | null; est_loss_kwh: number | null; est_loss_mkd: number | null; started_at: string | null; completed_at: string | null; closed_at: string | null; completion_note: string | null; created_at: string; created_by: string | null; updated_at: string };
+export type WorkOrderRow = { id: string; org_id: string; number: string; plant_id: string; position_id: string | null; equipment_id: string | null; type: string; title: string; description: string | null; priority: string; status: string; assignee_id: string | null; due_date: string | null; est_kwp: number | null; est_loss_kwh: number | null; est_loss_mkd?: number | null; started_at: string | null; completed_at: string | null; closed_at: string | null; completion_note: string | null; created_at: string; created_by: string | null; updated_at: string };
 export type WoEventRow = { id: string; org_id: string; work_order_id: string; kind: string; from_status: string | null; to_status: string | null; note: string | null; actor_id: string | null; at: string; client_at?: string | null };
 
 export type Role = 'owner' | 'technician' | 'viewer';

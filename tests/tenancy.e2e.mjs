@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createServerClient } from '@supabase/ssr';
+import { settle, isNotFound } from './helpers.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -25,7 +26,7 @@ async function sessionCookies(email) {
 async function as(email, lang = 'mk') {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.addCookies([...(await sessionCookies(email)), { name: 'lang', value: lang, domain: 'localhost', path: '/' }]);
-  const page = await ctx.newPage();
+  const page = settle(await ctx.newPage());
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   return { ctx, page, errors };
 }
@@ -83,7 +84,8 @@ test('companies, QR join with approval, roles and invitations against the real d
   if (!new RegExp(`/app/${orgId}$`).test(tc.page.url())) await tc.page.click(`a[href="/app/${orgId}"]`);
   await tc.page.waitForURL(new RegExp(`/app/${orgId}$`));
   assert.ok(await tc.page.isVisible('text=Техничар'));
-  assert.equal((await tc.page.goto(`${BASE}/app/${orgId}/team`)).status(), 404);
+  assert.ok(await isNotFound(tc.page, await tc.page.goto(`${BASE}/app/${orgId}/team`)));
+  assert.ok(!(await tc.page.isVisible('[data-testid="member-list"]')), 'technician sees no team list');
 
   // An email invitation for another address is refused for the outsider; they never see the company.
   await o.page.fill('#e-email', 'someone.else@solarops.test');

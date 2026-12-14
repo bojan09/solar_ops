@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, startServer, as, sessionCookies } from './helpers.mjs';
+import { chromium, startServer, as, sessionCookies, settle } from './helpers.mjs';
 
 const PORT = 3113; const BASE = `http://localhost:${PORT}`;
 const fx = (n) => fileURLToPath(new URL(`./fixtures/${n}`, import.meta.url));
@@ -80,7 +80,7 @@ test('photos on a fault, code lookup and camera QR scan', async () => {
   const ctx = await cam.newContext({ permissions: ['camera'] });
   await ctx.addCookies([...(await sessionCookies('e2e-tech@solarops.test')), { name: 'lang', value: 'mk', domain: 'localhost', path: '/' }]);
   try {
-    const s = await ctx.newPage();
+    const s = settle(await ctx.newPage());
     await s.goto(local(`${org}/scan`));
     await s.click('button:has-text("Вклучи камера")');
     await s.waitForURL(new RegExp(`/equipment/${unitUrl.split('/').pop()}$`), { timeout: 20000 });

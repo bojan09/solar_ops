@@ -6,7 +6,7 @@ import { getDict } from '@/lib/i18n';
 import { fill } from '@/lib/fill';
 import { FAULT_TONE, PRIORITY_TONE, SEVERITY_TONE, WO_TONE, opsCopy } from '@/lib/copy/ops';
 import { currentUser } from '@/lib/supabase/server';
-import { membershipIn, orderIn, peopleOf, teamOf } from '@/lib/data';
+import { membershipIn, orderIn, peopleOf, teamOf, woMoney } from '@/lib/data';
 import { fmtDate, fmtDateTime, todayIso } from '@/lib/dates';
 import { formatNumber } from '@/lib/format';
 import { SubmitButton } from '@/components/SubmitButton';
@@ -44,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const c = opsCopy(lang);
   const owner = me.role === 'owner';
   const mine = wo.assignee_id === user.id && me.role !== 'viewer';
-  const [people, team] = await Promise.all([peopleOf(orgId), owner ? teamOf(orgId) : Promise.resolve([])]);
+  const [people, team, lossMkd] = await Promise.all([peopleOf(orgId), owner ? teamOf(orgId) : Promise.resolve([]), owner ? woMoney(orgId, wo.id) : Promise.resolve(null)]);
   const assignees = team.filter((m) => m.status === 'active' && m.role !== 'viewer').map((m) => ({ id: m.userId, name: m.name || m.email || '—' }));
   const d = fmtDate(lang); const dt = fmtDateTime(lang);
   const overdue = !!wo.due_date && wo.due_date < todayIso() && !['completed', 'closed', 'cancelled'].includes(wo.status);
@@ -95,7 +95,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <div><dt className="flex items-center gap-1.5 text-xs text-ink-3"><User className="size-3.5" aria-hidden />{c.fields.assignee}</dt><dd className="mt-0.5 font-medium">{wo.assignee_id ? people.get(wo.assignee_id) ?? '—' : c.unassigned}</dd></div>
             <div><dt className="flex items-center gap-1.5 text-xs text-ink-3"><CalendarClock className="size-3.5" aria-hidden />{c.fields.due}</dt><dd className={`mt-0.5 font-medium ${overdue ? 'text-danger' : ''}`}>{wo.due_date ? d(wo.due_date) : '—'}</dd></div>
             <div><dt className="flex items-center gap-1.5 text-xs text-ink-3"><Coins className="size-3.5" aria-hidden />{c.fields.loss}</dt>
-              <dd className="tabular mt-0.5 text-sm">{wo.est_loss_kwh != null ? fill(c.lossLine, { kwh: formatNumber(wo.est_loss_kwh, lang), mkd: formatNumber(wo.est_loss_mkd ?? 0, lang), kwp: formatNumber(Number(wo.est_kwp ?? 0), lang) }) : '—'}</dd></div>
+              <dd className="tabular mt-0.5 text-sm">{wo.est_loss_kwh != null ? fill(lossMkd != null ? c.lossLine : c.lossLineKwh, { kwh: formatNumber(wo.est_loss_kwh, lang), mkd: formatNumber(lossMkd ?? 0, lang), kwp: formatNumber(Number(wo.est_kwp ?? 0), lang) }) : '—'}</dd></div>
             {wo.equipment && <div className="sm:col-span-2"><dt className="flex items-center gap-1.5 text-xs text-ink-3"><Wrench className="size-3.5" aria-hidden />{c.fields.position}</dt>
               <dd className="mt-0.5"><Link href={`/app/${orgId}/equipment/${wo.equipment.id}`} className="font-medium text-brand">{wo.equipment.equipment_models?.manufacturer} {wo.equipment.equipment_models?.model} · {wo.equipment.serial ?? '—'}</Link></dd></div>}
           </dl>

@@ -62,7 +62,7 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
     ].filter((x) => x.due <= addDays(today, 90)).sort((a, b) => a.due.localeCompare(b.due));
     return {
       actual, expected, hasData: perfMonth.some((p) => p.days > 0), ratio: expected > 0 ? actual / expected : null,
-      loss, lossMkd: mkdOf(loss, settings.tariff), points, hasDaily: daily.byDay.size > 0,
+      loss, lossMkd: settings.tariff !== null ? mkdOf(loss, settings.tariff) : null, points, hasDaily: daily.byDay.size > 0,
       perfMonth: new Map(perfMonth.map((p) => [p.plant_id, p])), upcoming, deadlinesOverdue: upcoming.filter((x) => x.due < today).length,
     };
   })();
@@ -185,7 +185,7 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
           )}
           {money && (
             <StatTile href={`${base}/production?period=last30`} Icon={TrendingDown} tone={money.loss ? 'text-danger' : 'text-ink-3'} label={k.kpi.loss} delay={150}
-              value={n(money.loss)} unit="kWh" context={money.loss ? fill(k.kpi.lossCtx, { mkd: n(money.lossMkd) }) : k.kpi.lossNone} />
+              value={n(money.loss)} unit="kWh" context={!money.loss ? k.kpi.lossNone : money.lossMkd !== null ? fill(k.kpi.lossCtx, { mkd: n(money.lossMkd) }) : k.kpi.lossCtxKwh} />
           )}
           {tech ? (
             <StatTile href={`${base}/work-orders`} Icon={ClipboardList} tone="text-brand" label={k.kpi.mine} delay={100} value={String(mine.length)}

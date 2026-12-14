@@ -21,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: opsCopy(lang).settings };
 }
 
+const TH = { medium: 2000, high: 10000, critical: 40000 };
+
 export default async function Settings({ params, searchParams }: { params: Promise<{ orgId: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { orgId } = await params;
   const sp = await searchParams;
@@ -44,9 +46,9 @@ export default async function Settings({ params, searchParams }: { params: Promi
       {sp.oe && <p className="error" role="alert">{c.err[sp.oe] ?? pc.err[sp.oe] ?? c.err.generic}</p>}
       <form action={updateSettings} className="card grid gap-4 p-6 sm:grid-cols-3">
         <input type="hidden" name="orgId" value={orgId} />
-        <div className="sm:col-span-3">{n('tariff', c.tariff, s.tariff)}</div>
+        <div className="sm:col-span-3">{n('tariff', c.tariff, s.tariff ?? 5500)}</div>
         <p className="font-semibold sm:col-span-3">{c.thresholds}</p>
-        {n('medium', c.thMedium, s.thresholds.medium)}{n('high', c.thHigh, s.thresholds.high)}{n('critical', c.thCritical, s.thresholds.critical)}
+        {n('medium', c.thMedium, (s.thresholds ?? TH).medium)}{n('high', c.thHigh, (s.thresholds ?? TH).high)}{n('critical', c.thCritical, (s.thresholds ?? TH).critical)}
         <div className="flex justify-end sm:col-span-3"><SubmitButton pending={c.saving} className="btn btn-primary">{c.save}</SubmitButton></div>
       </form>
       <form action={setYieldTable} className="card flex flex-col gap-4 p-6">

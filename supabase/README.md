@@ -25,9 +25,11 @@ Migrations in `migrations/` are applied to the project in order; file names matc
 | 20261214132513 error_log | `app_errors` + `log_client_error` (signed-in users, 30 per person per hour, query strings and invite tokens stripped from the address, not readable through the API, kept 30 days) |
 | 20261214154602 email_outbox | E-mail notifications (assigned work order, critical fault, daily summary; `profiles.email_notify`, default on) and e-mail invitations, queued in `private.email_outbox` and sent every 5 minutes by the Edge Function `notify-email` through SMTP secrets; day-old unsent messages expire, sent ones lose their link/body, rows kept 7 days |
 | 20261214195707 wo_fault_same_plant | Pre-launch review: faults linked to a work order must be on the work order's plant |
+| 20261214210655 org_activity | `org_settings.activity_at`, touched by row triggers on shared company tables (at most one write per transaction); every company gets its settings row on creation (backfilled). Powers the app's "new changes" button |
+| (pending) money_owner_only | Energy price, priority thresholds and a work order's loss in денари readable by Owners only (`org_money`, `wo_money`; `loss_preview` gives денари to Owners only); direct column reads refused for everyone |
 
 ## Tests
-`tests/*.test.sql` (tenancy_core, plants, equipment, imports, contacts, operations, attachments, alarms, storage_gc, production, offline_ops, notifications, account_lifecycle, error_log, email_outbox, wo_fault_same_plant, security_matrix) check access rules with fictitious users. Run it inside a transaction and roll back:
+`tests/*.test.sql` (tenancy_core, plants, equipment, imports, contacts, operations, attachments, alarms, storage_gc, production, offline_ops, notifications, account_lifecycle, error_log, email_outbox, wo_fault_same_plant, money_owner_only, security_matrix) check access rules with fictitious users. Run it inside a transaction and roll back:
 `begin; <file contents>; rollback;` (SQL editor or MCP `execute_sql`). It raises an exception on the first failed rule.
 
 ## Functions the app calls (RPC, signed-in users only)

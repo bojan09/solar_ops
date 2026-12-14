@@ -7,7 +7,7 @@ import { kvGet, kvSet, wipeAll } from './idb';
 export const OPEN_STATUSES = ['assigned', 'accepted', 'in_progress', 'paused'] as const;
 export type SnapOrder = {
   id: string; number: string; title: string; description: string | null; status: string; priority: string; due_date: string | null; type: string;
-  plant_id: string; plant: string; position: string | null; est_loss_mkd: number | null;
+  plant_id: string; plant: string; position: string | null;
 };
 export type Snapshot = { at: number; userId: string; orders: SnapOrder[]; plants: { id: string; code: string; name: string }[] };
 
@@ -25,7 +25,7 @@ export const readSnapshot = (orgId: string) => kvGet<Snapshot>(key(orgId));
 export async function refreshSnapshot(orgId: string, userId: string): Promise<Snapshot | null> {
   const sb = createClient();
   const [o, p] = await Promise.all([
-    sb.from('work_orders').select('id, number, title, description, status, priority, due_date, type, plant_id, est_loss_mkd, plants(code, name), positions(code)')
+    sb.from('work_orders').select('id, number, title, description, status, priority, due_date, type, plant_id, plants(code, name), positions(code)')
       .eq('org_id', orgId).eq('assignee_id', userId).in('status', [...OPEN_STATUSES]).order('due_date', { ascending: true, nullsFirst: false }).limit(200),
     sb.from('plants').select('id, code, name').eq('org_id', orgId).order('code').limit(500),
   ]);

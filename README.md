@@ -86,6 +86,9 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Accessibility suite (`tests/a11y.e2e.mjs`): axe-core WCAG 2.1 A/AA on every main page, desktop light/dark and phone; fails on serious or critical findings.
 - E-mail (free, Gmail SMTP): sign-in codes via Supabase Auth SMTP; invitations and notifications (assigned work order, critical fault, daily summary) via `private.email_outbox` and the Edge Function `notify-email`, sent within 5 minutes once its SMTP secrets exist; each person can switch notification e-mails off on the Account page. Setup: `docs/OPERATIONS.md` §1a.
 - Legal pages read the operator's details from `LEGAL_*` environment variables (`lib/legal-entity.ts`); the draft notice and `noindex` go away once all are set and `LEGAL_REVIEWED=1`.
+- Money (energy price, losses in денари, priority thresholds) is Owner-only, enforced in the database; Viewers and Technicians see energy (kWh) only.
+- Update bar (`components/UpdateBar.tsx`): "new changes" when someone else changed the company's data (polls `org_settings.activity_at` every 30 s while visible) and "new version" after a deploy (`/version` vs the build's `NEXT_PUBLIC_APP_VERSION`).
+- Performance: functions run in London (`vercel.json` → `lhr1`, next to the database); per-request caching of the user and membership; a loading skeleton for company pages; the Supabase browser library is loaded only where needed (lazy in the error reporter, update bar and sign-out).
 - CI (`.github/workflows/ci.yml`): typecheck, lint, unit tests (`tests/unit`, no server needed) and build on every push and pull request.
 - Free-plan safety net: `.github/workflows/database.yml` keeps the Supabase project awake daily and, once two repository secrets are added, stores an encrypted nightly database dump for 30 days.
 
