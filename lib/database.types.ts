@@ -39,14 +39,16 @@ export type Database = {
       faults: { Row: FaultRow; Insert: never; Update: never; Relationships: [] };
       work_orders: { Row: WorkOrderRow; Insert: never; Update: never; Relationships: [] };
       wo_events: { Row: WoEventRow; Insert: never; Update: never; Relationships: [] };
+      notifications: { Row: NotificationRow; Insert: never; Update: { read_at?: string | null }; Relationships: [] };
+      push_subscriptions: { Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; user_agent: string | null; created_at: string; last_ok_at: string | null; failures: number }; Insert: never; Update: never; Relationships: [] };
       production_daily: { Row: { id: string; org_id: string; plant_id: string; day: string; kwh: number; source: string; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
       deadlines: { Row: DeadlineRow; Insert: { org_id: string; plant_id?: string | null; kind: string; title: string; due_date: string; notes?: string | null }; Update: { plant_id?: string | null; kind?: string; title?: string; due_date?: string; notes?: string | null; done_at?: string | null }; Relationships: [] };
       alarms: { Row: AlarmRow; Insert: never; Update: never; Relationships: [] };
       attachments: { Row: { id: string; org_id: string; owner_kind: string; owner_id: string; path: string; mime: string; size_bytes: number; caption: string | null; created_at: string; created_by: string | null }; Insert: { org_id: string; owner_kind: string; owner_id: string; path: string; mime: string; size_bytes: number; caption?: string | null }; Update: { caption?: string | null }; Relationships: [] };
       profiles: {
-        Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string };
+        Row: { created_at: string; email: string | null; full_name: string | null; id: string; phone: string | null; updated_at: string; lang: string };
         Insert: { created_at?: string; email?: string | null; full_name?: string | null; id: string; phone?: string | null; updated_at?: string };
-        Update: { created_at?: string; email?: string | null; full_name?: string | null; id?: string; phone?: string | null; updated_at?: string };
+        Update: { created_at?: string; email?: string | null; full_name?: string | null; id?: string; phone?: string | null; updated_at?: string; lang?: string };
         Relationships: [];
       };
     };
@@ -57,6 +59,9 @@ export type Database = {
       create_organization: { Args: { p_name: string }; Returns: { org_id: string; org_name: string }[] };
       install_equipment: { Args: { p_position: string; p_equipment: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
       remove_equipment: { Args: { p_position: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
+      save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_ua?: string | null }; Returns: undefined };
+      delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
+      vapid_public_key: { Args: Record<string, never>; Returns: string | null };
       apply_op: { Args: { p_op: string; p_kind: string; p_payload: Record<string, unknown> }; Returns: Record<string, unknown> };
       set_yield_table: { Args: { p_org: string; p_values: number[] }; Returns: undefined };
       import_production: { Args: { p_plant: string; p_source: string; p_rows: { day: string; kwh: number }[] }; Returns: { rows: number; created: number; updated: number } };
@@ -126,3 +131,5 @@ export type DeadlineRow = {
   id: string; org_id: string; plant_id: string | null; kind: string; title: string; due_date: string; notes: string | null; done_at: string | null;
   created_at: string; created_by: string | null; updated_at: string; updated_by: string | null;
 };
+
+export type NotificationRow = { id: string; user_id: string; org_id: string; kind: string; title: string; body: string | null; link: string | null; created_at: string; read_at: string | null };

@@ -7,9 +7,11 @@ import { RoleBadge } from '@/components/RoleBadge';
 import { SideNav, BottomNav, type NavItem } from '@/components/shell/NavLinks';
 import { SignOutButton } from '@/components/shell/SignOutButton';
 import { fieldCopy } from '@/lib/copy/field';
+import { notifyCopy } from '@/lib/copy/notify';
+import { Bell } from '@/components/notify/Bell';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
-import { membershipIn } from '@/lib/data';
+import { membershipIn, unreadCount } from '@/lib/data';
 
 // Company shell: sidebar on desktop (≥1024px), top bar + bottom navigation on phones.
 // Modules that arrive in later phases are listed as "Soon" (visible, not clickable) so the roadmap is clear.
@@ -20,7 +22,9 @@ export default async function OrgLayout({ children, params }: { children: React.
   if (!me || me.status !== 'active') notFound();
   const { t, lang } = await getDict();
   const supabase = await createClient();
-  const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
+  const [{ data: org }, unread] = await Promise.all([supabase.from('organizations').select('name').eq('id', orgId).single(), unreadCount(orgId, user.id)]);
+  const nc = notifyCopy(lang);
+  const bellLabel = unread ? nc.bell.replace('{n}', String(unread)) : nc.bellNone;
   const base = `/app/${orgId}`;
   const items: NavItem[] = [
     { href: base, label: t.navHome, icon: 'home', exact: true },
@@ -50,7 +54,7 @@ export default async function OrgLayout({ children, params }: { children: React.
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface lg:flex">
-        <div className="px-5 pt-5 pb-3"><Brand href="/app" /></div>
+        <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-3"><Brand href="/app" /><Bell href={`${base}/notifications`} count={unread} label={bellLabel} /></div>
         <div className="mx-3 rounded-2xl border border-line bg-surface-2 p-3">
           <div className="truncate font-semibold" title={org?.name ?? ''}>{org?.name}</div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -79,6 +83,8 @@ export default async function OrgLayout({ children, params }: { children: React.
       <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur lg:hidden">
         <div className="flex h-14 items-center justify-between gap-2 px-4">
           <Brand href="/app" />
+          <div className="flex items-center gap-1">
+          <Bell href={`${base}/notifications`} count={unread} label={bellLabel} />
           <details className="group relative">
             <summary className="btn btn-sm max-w-[55vw] list-none [&::-webkit-details-marker]:hidden">
               <span className="truncate">{org?.name}</span><ChevronDown className="size-3.5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
@@ -94,6 +100,7 @@ export default async function OrgLayout({ children, params }: { children: React.
               </div>
             </div>
           </details>
+          </div>
         </div>
       </header>
 

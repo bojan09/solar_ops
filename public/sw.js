@@ -5,7 +5,8 @@
 //  * Other pages: network; offline → the cached /offline page.
 //  * RSC requests offline: fail fast, so Next.js falls back to a full page load (served from cache above).
 //  * Never touches other origins (Supabase), POSTs, or /auth.
-const VERSION = 'v2';
+//  * Push: shows the notification; a tap focuses an open SolarOps tab (or opens one) on the notification's link.
+const VERSION = 'v3';
 const STATIC = `solarops-static-${VERSION}`;
 const PAGES = `solarops-pages-${VERSION}`;
 const OFFLINE_URL = '/offline';
@@ -59,4 +60,23 @@ self.addEventListener('fetch', (e) => {
       }
     })());
   }
+});
+
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data ? e.data.text() : 'SolarOps' }; }
+  const url = typeof d.url === 'string' && d.url.startsWith('/app/') ? d.url : '/app';
+  e.waitUntil(self.registration.showNotification(d.title || 'SolarOps', {
+    body: d.body || '', tag: d.tag, renotify: !!d.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/app', self.location.origin).href;
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) if (new URL(w.url).origin === self.location.origin) { await w.focus(); return w.navigate(url); }
+    return self.clients.openWindow(url);
+  })());
 });

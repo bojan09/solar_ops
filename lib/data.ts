@@ -283,3 +283,16 @@ export async function warrantiesOf(orgId: string) {
   const { data } = await supabase.rpc('warranty_deadlines', { p_org: orgId, p_grace_days: 30 });
   return data ?? [];
 }
+
+// ── Notifications ────────────────────────────────────────────────────────────────────────────────────────────────
+import type { NotificationRow } from '@/lib/database.types';
+export async function notificationsOf(orgId: string, userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from('notifications').select('*').eq('org_id', orgId).eq('user_id', userId).order('created_at', { ascending: false }).limit(100);
+  return (data ?? []) as NotificationRow[];
+}
+export async function unreadCount(orgId: string, userId: string) {
+  const supabase = await createClient();
+  const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('org_id', orgId).eq('user_id', userId).is('read_at', null);
+  return count ?? 0;
+}

@@ -70,10 +70,16 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Sign-out clears the offline store and caches; it warns first if unsent changes would be lost. Another user signing in on the same browser starts empty.
 - The timeline shows the phone time for actions made offline.
 
+## Phase 6 (notifications)
+- Bell with unread count in the shell; `/app/<orgId>/notifications` lists them (opening one marks it read and goes to the work order / fault).
+- Events (database triggers, so every path is covered): work order assigned → assignee; completed → owners; critical fault (also from alarm imports) → owners; daily summary at 07:05 → owners with overdue work orders or deadlines within 7 days. Never for your own action. Text in each person's language.
+- Push on each device (Notifications page → Turn on): Web Push through the service worker; works with the browser closed on Android / desktop, and on iPhone once the app is added to the Home Screen. Signing out switches push off on that device.
+- Email (needs a domain) and Viber (needs a Viber business bot) are not built yet.
+
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 
