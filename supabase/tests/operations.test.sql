@@ -57,7 +57,8 @@ begin
   perform public.wo_transition(w, 'in_progress');
   perform public.wo_comment(w, 'Пристигнав на локација.');
   begin perform public.wo_transition(w, 'completed', 'кратко'); raise exception 'O9 short completion note'; exception when check_violation then null; end;
-  perform public.wo_transition(w, 'completed', 'Заменет е IGBT модулот, инверторот работи.');
+  begin perform public.wo_transition(w, 'completed', 'Заменет е IGBT модулот, инверторот работи.'); raise exception 'O9 six words accepted'; exception when check_violation then null; end;
+  perform public.wo_transition(w, 'completed', 'Заменет е IGBT модулот на инверторот, проверено е и инверторот повторно работи.');
   begin perform public.wo_transition(w, 'closed'); raise exception 'O9 technician closed'; exception when check_violation then null; end;
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', o, 'role', 'authenticated')::text, true); execute 'set local role authenticated';

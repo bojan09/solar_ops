@@ -6,6 +6,7 @@ import { LangToggle } from '@/components/LangToggle';
 import { RoleBadge } from '@/components/RoleBadge';
 import { SideNav, BottomNav, type NavItem } from '@/components/shell/NavLinks';
 import { SignOutButton } from '@/components/shell/SignOutButton';
+import { fieldCopy } from '@/lib/copy/field';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
 import { membershipIn } from '@/lib/data';
@@ -17,13 +18,14 @@ export default async function OrgLayout({ children, params }: { children: React.
   const user = (await currentUser())!;
   const me = await membershipIn(orgId, user.id);
   if (!me || me.status !== 'active') notFound();
-  const { t } = await getDict();
+  const { t, lang } = await getDict();
   const supabase = await createClient();
   const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
   const base = `/app/${orgId}`;
   const items: NavItem[] = [
     { href: base, label: t.navHome, icon: 'home', exact: true },
     { href: `${base}/work-orders`, label: t.navOrders, icon: 'orders' },
+    ...(me.role !== 'viewer' ? [{ href: `${base}/field`, label: t.navField, icon: 'field' } as NavItem] : []),
     { href: `${base}/faults`, label: t.navFaults, icon: 'faults' },
     { href: `${base}/alarms`, label: t.navAlarms, icon: 'alarms' },
     { href: `${base}/production`, label: t.navProduction, icon: 'production' },
@@ -35,7 +37,11 @@ export default async function OrgLayout({ children, params }: { children: React.
     ...(me.role === 'owner' ? [{ href: `${base}/team`, label: t.navTeam, icon: 'team' } as NavItem, { href: `${base}/settings`, label: t.navSettings, icon: 'settings' } as NavItem] : []),
   ];
   // Phone bottom bar: four main destinations + More (everything else).
-  const bottom: NavItem[] = [...items.slice(0, 3), { href: `${base}/scan`, label: t.navScan, icon: 'scan' }, { href: `${base}/more`, label: t.navMore, icon: 'more' }];
+  // Technicians get field mode (works offline) in the bar instead of the work-order list.
+  const pick = (href: string) => items.find((i) => i.href === href)!;
+  const bottom: NavItem[] = me.role === 'technician'
+    ? [pick(base), pick(`${base}/field`), pick(`${base}/faults`), { href: `${base}/scan`, label: t.navScan, icon: 'scan' }, { href: `${base}/more`, label: t.navMore, icon: 'more' }]
+    : [pick(base), pick(`${base}/work-orders`), pick(`${base}/faults`), { href: `${base}/scan`, label: t.navScan, icon: 'scan' }, { href: `${base}/more`, label: t.navMore, icon: 'more' }];
   const soon: string[] = [];
 
   return (
@@ -65,7 +71,7 @@ export default async function OrgLayout({ children, params }: { children: React.
         </nav>
         <div className="border-t border-line p-3">
           <div className="truncate px-1 text-xs text-ink-3" title={user.email}>{user.email}</div>
-          <div className="mt-2 flex gap-2"><LangToggle /><SignOutButton label={t.signOut} /></div>
+          <div className="mt-2 flex gap-2"><LangToggle /><SignOutButton label={t.signOut} pendingWarning={fieldCopy(lang).signOutPending} /></div>
         </div>
       </aside>
 
@@ -84,7 +90,7 @@ export default async function OrgLayout({ children, params }: { children: React.
               <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
                 <Link href="/app?new=1" className="btn btn-sm"><ArrowLeftRight className="size-3.5" aria-hidden />{t.switchCompany}</Link>
                 <LangToggle />
-                <SignOutButton label={t.signOut} />
+                <SignOutButton label={t.signOut} pendingWarning={fieldCopy(lang).signOutPending} />
               </div>
             </div>
           </details>

@@ -62,7 +62,7 @@ test('technician reports, owner creates and assigns, technician completes, owner
 
   // Technician: on the home screen, accepts, starts, comments, completes.
   await t.goto(local(org));
-  await t.waitForSelector('#mine-h + ul >> text=Инверторот е исклучен');
+  await t.waitForSelector('section[aria-labelledby="mine-h"] ul >> text=Инверторот е исклучен');
   await t.goto(local(woUrl));
   await t.click('button:has-text("Прифати")');
   await t.waitForSelector('.badge:has-text("Прифатен")');
@@ -71,7 +71,7 @@ test('technician reports, owner creates and assigns, technician completes, owner
   await t.fill('#wo-c', 'Пристигнав, проверувам.');
   await t.click('form:has(#wo-c) button[type="submit"]');
   await t.waitForSelector('text=Коментарот е додаден.');
-  await t.fill('#wo-done', 'Заменет осигурувач на DC страна, инверторот работи.');
+  await t.fill('#wo-done', 'Заменет осигурувач на DC страна, проверени се врските и инверторот повторно работи.');
   await t.click('form:has(#wo-done) button[type="submit"]');
   await t.waitForSelector('.badge:has-text("Завршен")');
   assert.equal(await t.locator('button:has-text("Затвори (проверено)")').count(), 0, 'technician cannot close');

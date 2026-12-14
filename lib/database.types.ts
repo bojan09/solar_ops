@@ -57,6 +57,7 @@ export type Database = {
       create_organization: { Args: { p_name: string }; Returns: { org_id: string; org_name: string }[] };
       install_equipment: { Args: { p_position: string; p_equipment: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
       remove_equipment: { Args: { p_position: string; p_at?: string; p_disposition?: string; p_notes?: string }; Returns: string };
+      apply_op: { Args: { p_op: string; p_kind: string; p_payload: Record<string, unknown> }; Returns: Record<string, unknown> };
       set_yield_table: { Args: { p_org: string; p_values: number[] }; Returns: undefined };
       import_production: { Args: { p_plant: string; p_source: string; p_rows: { day: string; kwh: number }[] }; Returns: { rows: number; created: number; updated: number } };
       delete_production: { Args: { p_plant: string; p_day: string }; Returns: undefined };
@@ -109,7 +110,7 @@ export type ContactRow = Stamps & { id: string; org_id: string; kind: string; na
 
 export type FaultRow = { id: string; org_id: string; number: string; plant_id: string; position_id: string | null; equipment_id: string | null; title: string; description: string | null; severity: string; status: string; source: string; work_order_id: string | null; reported_by: string | null; reported_at: string; closed_at: string | null; close_note: string | null; alarm_key?: string | null };
 export type WorkOrderRow = { id: string; org_id: string; number: string; plant_id: string; position_id: string | null; equipment_id: string | null; type: string; title: string; description: string | null; priority: string; status: string; assignee_id: string | null; due_date: string | null; est_kwp: number | null; est_loss_kwh: number | null; est_loss_mkd: number | null; started_at: string | null; completed_at: string | null; closed_at: string | null; completion_note: string | null; created_at: string; created_by: string | null; updated_at: string };
-export type WoEventRow = { id: string; org_id: string; work_order_id: string; kind: string; from_status: string | null; to_status: string | null; note: string | null; actor_id: string | null; at: string };
+export type WoEventRow = { id: string; org_id: string; work_order_id: string; kind: string; from_status: string | null; to_status: string | null; note: string | null; actor_id: string | null; at: string; client_at?: string | null };
 
 export type Role = 'owner' | 'technician' | 'viewer';
 export type MembershipStatus = 'pending' | 'active' | 'removed';

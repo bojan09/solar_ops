@@ -63,10 +63,17 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - Deadlines (`/app/<orgId>/deadlines`): insurance, grid contract, permits, inspections… recorded by the Owner, plus equipment warranties; grouped overdue / 30 / 90 days / later.
 - Overview: production this month vs expected, loss in the last 30 days, alarms to review, deadlines due in 30 days.
 
+## Phase 5 (offline field work)
+- Field mode (`/app/<orgId>/field`, technicians' main tab on phones): own open work orders and fault reporting, usable without internet. Work data lives in the phone's IndexedDB (snapshot refreshed when online); the page holds none.
+- Outbox: accept / start / pause / complete, comments, photos and fault reports are stored first and sent in order when online (`lib/offline/outbox.ts`). Each action has an operation id, so a retry never applies twice; a work order that changed meanwhile comes back as a conflict to discard or apply again.
+- Installable (web manifest, icons) with a hand-written service worker (`public/sw.js`): app files cached, field page network-first with an offline copy, other pages show `/offline`. Supabase is never cached.
+- Sign-out clears the offline store and caches; it warns first if unsent changes would be lost. Another user signing in on the same browser starts empty.
+- The timeline shows the phone time for actions made offline.
+
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 

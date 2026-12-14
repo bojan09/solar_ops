@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowRight, BellRing, CalendarClock, Check, ClipboardList, Clock, Factory, MapPin, TrendingDown, TriangleAlert, UserPlus, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BellRing, CalendarClock, Check, ClipboardList, Clock, Factory, MapPin, Smartphone, TrendingDown, TriangleAlert, UserPlus, Users } from 'lucide-react';
 import { getDict, fill } from '@/lib/i18n';
 import { opsCopy } from '@/lib/copy/ops';
 import { currentUser, createClient } from '@/lib/supabase/server';
@@ -72,7 +72,7 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
 
       {me.role === 'technician' && (
         <section aria-labelledby="mine-h" className="space-y-3">
-          <h2 id="mine-h" className="text-xl font-semibold">{t.myWork}</h2>
+          <div className="flex flex-wrap items-end justify-between gap-2"><h2 id="mine-h" className="text-xl font-semibold">{t.myWork}</h2><Link href={`${base}/field`} className="btn btn-sm btn-primary"><Smartphone className="size-3.5" aria-hidden />{t.navField}</Link></div>
           {mine.length ? <OrderList c={c} orgId={orgId} rows={mine} people={people} today={today} dateFmt={fmtDate(lang)} /> : <p className="card text-ink-2">{c.noMyWork}</p>}
         </section>
       )}

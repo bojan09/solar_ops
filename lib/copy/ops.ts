@@ -13,10 +13,11 @@ const mk = {
   types: { corrective: 'Корективен', preventive: 'Превентивен', inspection_followup: 'По инспекција', warranty: 'Гаранција' } as Record<string, string>,
   statuses: { open: 'Отворен', assigned: 'Доделен', accepted: 'Прифатен', in_progress: 'Во тек', paused: 'Паузиран', completed: 'Завршен', closed: 'Затворен', cancelled: 'Откажан' } as Record<string, string>,
   actions: { accepted: 'Прифати', in_progress: 'Започни', paused: 'Паузирај', completed: 'Заврши', closed: 'Затвори (проверено)', cancelled: 'Откажи налог', reopen: 'Врати во работа', triage: 'Означи како проценет', dismiss: 'Отфрли', toOrder: 'Направи налог' } as Record<string, string>,
-  completionHint: 'Што е направено? (најмалку 10 знаци)', dismissHint: 'Зошто се отфрла?',
+  completionHint: 'Најмалку 10 зборови што е сработено', dismissHint: 'Зошто се отфрла?',
   filters: { active: 'Активни', mine: 'Мои', done: 'Завршени', all: 'Сите', open: 'Отворени' },
   unassigned: 'Недоделен', noOrders: 'Нема налози.', noFaults: 'Нема дефекти.', noFaultsLead: 'Кога некој ќе пријави проблем, ќе се појави тука.', noMyWork: 'Немате доделени налози. Одлично!',
   overdue: 'Задоцнет', dueIn: 'рок {date}', plantWide: 'Цела централа',
+  offlineAt: 'на телефон:', offlineHint: 'Направено без интернет; испратено подоцна.',
   timeline: 'Историја', comment: 'Коментар', commentPh: 'Напишете белешка за налогот…', events: { created: 'Отворен', assigned: 'Доделен', status: 'Статус', comment: 'Коментар' } as Record<string, string>,
   lossLine: '≈ {kwh} kWh / {mkd} ден. за 3 дена застој ({kwp} kWp)', suggested: 'Предлог според загубата: {p}',
   assign: 'Додели', assignTitle: 'Доделување и рок',
@@ -24,7 +25,7 @@ const mk = {
   tariff: 'Цена на енергијата (ден./MWh)', thresholds: 'Прагови за приоритет (ден. загуба за 3 дена)', thMedium: 'Среден од', thHigh: 'Висок од', thCritical: 'Критичен од',
   done: { reported: 'Дефектот е пријавен.', created: 'Налогот е направен.', updated: 'Зачувано.', commented: 'Коментарот е додаден.' } as Record<string, string>,
   err: {
-    forbidden: 'Немате дозвола за ова.', transition: 'Оваа промена на статус не е дозволена.', completion_note: 'Опишете што е направено (најмалку 10 знаци).', assignee: 'Извршителот мора да е активен сопственик или техничар.',
+    forbidden: 'Немате дозвола за ова.', transition: 'Оваа промена на статус не е дозволена.', completion_note: 'Напишете најмалку 10 зборови што е сработено.', assignee: 'Извршителот мора да е активен сопственик или техничар.',
     fault_state: 'Дефектот веќе има налог или е затворен.', not_found: 'Не е пронајдено.', position: 'Позиција со тој код не постои во централата.', title: 'Внесете наслов (3–160 знаци).', tariff: 'Внесете важечка цена.', generic: 'Не успеа. Обидете се повторно.',
   } as Record<string, string>,
 };
@@ -42,10 +43,11 @@ const en: OpsCopy = {
   types: { corrective: 'Corrective', preventive: 'Preventive', inspection_followup: 'Inspection follow-up', warranty: 'Warranty' },
   statuses: { open: 'Open', assigned: 'Assigned', accepted: 'Accepted', in_progress: 'In progress', paused: 'Paused', completed: 'Completed', closed: 'Closed', cancelled: 'Cancelled' },
   actions: { accepted: 'Accept', in_progress: 'Start', paused: 'Pause', completed: 'Complete', closed: 'Close (verified)', cancelled: 'Cancel work order', reopen: 'Back to work', triage: 'Mark as triaged', dismiss: 'Dismiss', toOrder: 'Create work order' },
-  completionHint: 'What was done? (at least 10 characters)', dismissHint: 'Why is it dismissed?',
+  completionHint: 'At least 10 words on what was done', dismissHint: 'Why is it dismissed?',
   filters: { active: 'Active', mine: 'Mine', done: 'Done', all: 'All', open: 'Open' },
   unassigned: 'Unassigned', noOrders: 'No work orders.', noFaults: 'No faults.', noFaultsLead: 'When someone reports a problem, it shows up here.', noMyWork: 'Nothing assigned to you. Nice!',
   overdue: 'Overdue', dueIn: 'due {date}', plantWide: 'Whole plant',
+  offlineAt: 'on phone:', offlineHint: 'Done offline; sent later.',
   timeline: 'History', comment: 'Comment', commentPh: 'Write a note on this work order…', events: { created: 'Opened', assigned: 'Assigned', status: 'Status', comment: 'Comment' },
   lossLine: '≈ {kwh} kWh / {mkd} MKD for a 3-day stop ({kwp} kWp)', suggested: 'Suggested from the loss: {p}',
   assign: 'Assign', assignTitle: 'Assignment and due date',
@@ -53,7 +55,7 @@ const en: OpsCopy = {
   tariff: 'Energy price (MKD/MWh)', thresholds: 'Priority thresholds (MKD lost over 3 days)', thMedium: 'Medium from', thHigh: 'High from', thCritical: 'Critical from',
   done: { reported: 'Fault reported.', created: 'Work order created.', updated: 'Saved.', commented: 'Comment added.' },
   err: {
-    forbidden: 'You are not allowed to do this.', transition: 'This status change is not allowed.', completion_note: 'Describe what was done (at least 10 characters).', assignee: 'The assignee must be an active owner or technician.',
+    forbidden: 'You are not allowed to do this.', transition: 'This status change is not allowed.', completion_note: 'Write at least 10 words on what was done.', assignee: 'The assignee must be an active owner or technician.',
     fault_state: 'The fault already has a work order or is closed.', not_found: 'Not found.', position: 'No position with that code in this plant.', title: 'Enter a title (3–160 characters).', tariff: 'Enter a valid price.', generic: 'That did not work. Please try again.',
   },
 };

@@ -5,20 +5,7 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-
-const MAX_SIDE = 1600;
-const MAX_BYTES = 10 * 1024 * 1024;
-
-async function shrink(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.82));
-  return blob && blob.size < file.size ? blob : file;
-}
+import { MAX_BYTES, shrink } from '@/lib/image';
 
 export function UploadButton({ orgId, kind, ownerId, label, busyLabel, errorLabel }: { orgId: string; kind: string; ownerId: string; label: string; busyLabel: string; errorLabel: string }) {
   const input = useRef<HTMLInputElement>(null);

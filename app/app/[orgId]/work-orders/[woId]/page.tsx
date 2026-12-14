@@ -80,7 +80,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           {allowed.includes('completed') && (
             <form action={woTransition} className="space-y-2 border-t border-line pt-3">{hidden('completed')}
               <label className="label" htmlFor="wo-done">{c.completionHint}</label>
-              <textarea id="wo-done" name="note" rows={3} minLength={10} required maxLength={4000} className="input" />
+              <textarea id="wo-done" name="note" rows={3} minLength={20} required maxLength={4000} className="input" />
               <div className="flex justify-end"><SubmitButton pending={c.saving} className="btn btn-primary">{c.actions.completed}</SubmitButton></div>
             </form>
           )}
@@ -133,7 +133,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                   <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full bg-line-strong" aria-hidden />
                   <div className="font-medium">{e.kind === 'status' ? `${c.statuses[e.from_status ?? ''] ?? ''} → ${c.statuses[e.to_status ?? ''] ?? ''}` : e.kind === 'assigned' ? c.events.assigned : e.kind === 'created' ? c.events.created : c.events.comment}</div>
                   {e.note && <p className="mt-0.5 whitespace-pre-line text-ink-2">{e.note}</p>}
-                  <div className="text-xs text-ink-3">{dt(e.at)} · {e.actor_id ? people.get(e.actor_id) ?? '—' : '—'}</div>
+                  <div className="text-xs text-ink-3">{dt(e.at)} · {e.actor_id ? people.get(e.actor_id) ?? '—' : '—'}{e.client_at && Math.abs(Date.parse(e.at) - Date.parse(e.client_at)) > 120000 ? <> · <span title={c.offlineHint}>{c.offlineAt} {dt(e.client_at)}</span></> : null}</div>
                 </li>
               ))}
             </ol>

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { UUID } from '@/lib/equipment';
+import { MIN_COMPLETION_WORDS, wordCount } from '@/lib/words';
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const KNOWN = ['forbidden', 'transition', 'completion_note', 'assignee', 'fault_state', 'not_found', 'tariff'];
@@ -64,6 +65,7 @@ export async function createWorkOrder(fd: FormData) {
 export async function woTransition(fd: FormData) {
   const orgId = s(fd, 'orgId'); const id = s(fd, 'woId');
   const url = back(fd, `/app/${orgId}/work-orders/${id}`);
+  if (s(fd, 'to') === 'completed' && wordCount(s(fd, 'note')) < MIN_COMPLETION_WORDS) go(url, 'oe=completion_note');
   const supabase = await createClient();
   const { error } = await supabase.rpc('wo_transition', { p_wo: id, p_to: s(fd, 'to'), p_note: s(fd, 'note').slice(0, 4000) || null });
   if (error) go(url, `oe=${key(error)}`);
