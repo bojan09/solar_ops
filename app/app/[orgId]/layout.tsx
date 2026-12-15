@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeftRight, ChevronDown } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, CircleHelp } from 'lucide-react';
 import { Brand } from '@/components/Brand';
 import { LangToggle } from '@/components/LangToggle';
 import { RoleBadge } from '@/components/RoleBadge';
@@ -11,6 +11,7 @@ import { notifyCopy } from '@/lib/copy/notify';
 import { Bell } from '@/components/notify/Bell';
 import { ErrorReporter } from '@/components/ErrorReporter';
 import { UpdateBar } from '@/components/UpdateBar';
+import { HelpButton } from '@/components/help/HelpButton';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
 import { membershipIn, unreadCount } from '@/lib/data';
@@ -62,7 +63,7 @@ export default async function OrgLayout({ children, params }: { children: React.
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface lg:flex">
-        <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-3"><Brand href="/app" /><Bell href={`${base}/notifications`} count={unread} label={bellLabel} /></div>
+        <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-3"><Brand href="/app" /><div className="flex items-center gap-1"><HelpButton orgId={orgId} role={me.role} label={t.helpHere} /><Bell href={`${base}/notifications`} count={unread} label={bellLabel} /></div></div>
         <div className="mx-3 rounded-2xl border border-line bg-surface-2 p-3">
           <div className="truncate font-semibold" title={org?.name ?? ''}>{org?.name}</div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -82,6 +83,8 @@ export default async function OrgLayout({ children, params }: { children: React.
           </ul>
         </nav>
         <div className="border-t border-line p-3">
+          {/* Help sits outside the scrolling menu so it is always in sight. */}
+          <Link href={`${base}/help`} className="mb-2 flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"><CircleHelp className="size-[18px]" aria-hidden />{t.navHelp}</Link>
           <Link href="/app/account" className="block truncate px-1 text-xs text-ink-3 hover:text-brand" title={user.email}>{user.email}</Link>
           <div className="mt-2 flex gap-2"><LangToggle /><SignOutButton label={t.signOut} pendingWarning={fieldCopy(lang).signOutPending} /></div>
         </div>
@@ -92,6 +95,7 @@ export default async function OrgLayout({ children, params }: { children: React.
         <div className="flex h-14 items-center justify-between gap-2 px-4">
           <Brand href="/app" />
           <div className="flex items-center gap-1">
+          <HelpButton orgId={orgId} role={me.role} label={t.helpHere} />
           <Bell href={`${base}/notifications`} count={unread} label={bellLabel} />
           <details className="group relative">
             <summary className="btn btn-sm max-w-[55vw] list-none [&::-webkit-details-marker]:hidden">
