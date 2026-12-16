@@ -1,6 +1,7 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeftRight, ChevronDown, CircleHelp } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, CircleHelp, GraduationCap } from 'lucide-react';
 import { Brand } from '@/components/Brand';
 import { LangToggle } from '@/components/LangToggle';
 import { RoleBadge } from '@/components/RoleBadge';
@@ -12,6 +13,8 @@ import { Bell } from '@/components/notify/Bell';
 import { ErrorReporter } from '@/components/ErrorReporter';
 import { UpdateBar } from '@/components/UpdateBar';
 import { HelpButton } from '@/components/help/HelpButton';
+import { TourHost } from '@/components/tour/TourHost';
+import { tourCopy } from '@/lib/copy/tour';
 import { getDict } from '@/lib/i18n';
 import { currentUser, createClient } from '@/lib/supabase/server';
 import { membershipIn, unreadCount } from '@/lib/data';
@@ -26,13 +29,14 @@ export default async function OrgLayout({ children, params }: { children: React.
   const { t, lang } = await getDict();
   const supabase = await createClient();
   const [{ data: org }, unread, { data: act }] = await Promise.all([
-    supabase.from('organizations').select('name').eq('id', orgId).single(), unreadCount(orgId, user.id),
+    supabase.from('organizations').select('name, practice').eq('id', orgId).single(), unreadCount(orgId, user.id),
     supabase.from('org_settings').select('activity_at').eq('org_id', orgId).maybeSingle(),
   ]);
   const upd = lang === 'en'
     ? { changes: 'There are new changes.', refresh: 'Refresh', version: 'A new version of SolarOps is available.', update: 'Update' }
     : { changes: 'Има нови промени.', refresh: 'Освежи', version: 'Достапна е нова верзија на SolarOps.', update: 'Ажурирај' };
   const nc = notifyCopy(lang);
+  const tc = tourCopy(lang);
   const bellLabel = unread ? nc.bell.replace('{n}', String(unread)) : nc.bellNone;
   const base = `/app/${orgId}`;
   const items: NavItem[] = [
@@ -71,7 +75,7 @@ export default async function OrgLayout({ children, params }: { children: React.
             <Link href="/app?new=1" className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium text-brand hover:bg-brand-soft"><ArrowLeftRight className="size-3.5" aria-hidden />{t.switchCompany}</Link>
           </div>
         </div>
-        <nav aria-label={t.navMenu} className="mt-4 flex-1 overflow-y-auto px-3">
+        <nav aria-label={t.navMenu} data-tour="nav" className="mt-4 flex-1 overflow-y-auto px-3">
           <SideNav items={items} />
           {soon.length > 0 && <p className="mt-6 px-3 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{t.navSoon}</p>}
           <ul className="mt-1 space-y-1" aria-label={t.navSoon}>
@@ -83,8 +87,11 @@ export default async function OrgLayout({ children, params }: { children: React.
           </ul>
         </nav>
         <div className="border-t border-line p-3">
-          {/* Help sits outside the scrolling menu so it is always in sight. */}
-          <Link href={`${base}/help`} className="mb-2 flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"><CircleHelp className="size-[18px]" aria-hidden />{t.navHelp}</Link>
+          {/* Help and Academy sit outside the scrolling menu so it is always in sight. */}
+          <div className="mb-2 grid grid-cols-2 gap-1">
+            <Link href={`${base}/help`} className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"><CircleHelp className="size-[18px] shrink-0" aria-hidden />{t.navHelp}</Link>
+            <Link href={`${base}/academy`} data-tour="academy" className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"><GraduationCap className="size-[18px] shrink-0" aria-hidden />{t.navAcademy}</Link>
+          </div>
           <Link href="/app/account" className="block truncate px-1 text-xs text-ink-3 hover:text-brand" title={user.email}>{user.email}</Link>
           <div className="mt-2 flex gap-2"><LangToggle /><SignOutButton label={t.signOut} pendingWarning={fieldCopy(lang).signOutPending} /></div>
         </div>
@@ -116,9 +123,18 @@ export default async function OrgLayout({ children, params }: { children: React.
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-12">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-12">
+        {org?.practice && (
+          <p className="notice mb-6 flex flex-wrap items-center justify-between gap-2" role="note" data-testid="practice-banner">
+            <span><b>{t.practice}</b> · {t.practiceBanner}</span>
+            <Link href="/app?academy=1" className="text-sm font-semibold text-brand">{t.practiceBack}</Link>
+          </p>
+        )}
+        {children}
+      </main>
       <BottomNav items={bottom} label={t.navMenu} />
       <ErrorReporter />
+      <Suspense fallback={null}><TourHost orgId={orgId} role={me.role} lang={lang} labels={{ next: tc.next, back: tc.back, done: tc.done, close: tc.close, step: tc.step }} /></Suspense>
       <UpdateBar orgId={orgId} activityAt={act?.activity_at ?? null} l={upd} />
     </div>
   );

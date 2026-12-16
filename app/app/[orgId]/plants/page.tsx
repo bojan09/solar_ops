@@ -46,7 +46,7 @@ export default async function Plants({ params, searchParams }: { params: Promise
           <h1 className="text-3xl font-semibold tracking-tight">{c.title}</h1>
           <p className="mt-1 text-ink-2">{all.length ? fill(c.count, { n: String(all.length) }) : c.lead}</p>
         </div>
-        {owner && <Link href={`${base}/new`} className="btn btn-primary"><Plus className="size-4" aria-hidden />{c.add}</Link>}
+        {owner && <Link href={`${base}/new`} data-tour="plant-add" className="btn btn-primary"><Plus className="size-4" aria-hidden />{c.add}</Link>}
       </header>
 
       {all.length === 0 ? (
@@ -59,7 +59,7 @@ export default async function Plants({ params, searchParams }: { params: Promise
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <form className="flex min-w-0 flex-1 gap-2" role="search">
+            <form className="flex min-w-0 flex-1 gap-2" role="search" data-tour="plant-search">
               <input type="hidden" name="view" value={view} />
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
@@ -71,7 +71,7 @@ export default async function Plants({ params, searchParams }: { params: Promise
               </select>
               <button className="btn" type="submit"><Search className="size-4" aria-hidden /><span className="sr-only">{c.search}</span></button>
             </form>
-            <nav className="inline-flex rounded-xl border border-line bg-surface p-1" aria-label={`${c.list} / ${c.map}`}>
+            <nav className="inline-flex rounded-xl border border-line bg-surface p-1" aria-label={`${c.list} / ${c.map}`} data-tour="plant-view">
               <Link href={`${base}${qs({ view: 'list' })}`} aria-current={view === 'list' ? 'page' : undefined} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ${view === 'list' ? 'bg-brand-soft text-brand-ink' : 'text-ink-2'}`}><List className="size-4" aria-hidden />{c.list}</Link>
               <Link href={`${base}${qs({ view: 'map' })}`} aria-current={view === 'map' ? 'page' : undefined} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ${view === 'map' ? 'bg-brand-soft text-brand-ink' : 'text-ink-2'}`}><MapIcon className="size-4" aria-hidden />{c.map}</Link>
             </nav>
@@ -87,7 +87,7 @@ export default async function Plants({ params, searchParams }: { params: Promise
           )}
 
           {view === 'list' && plants.length > 0 && (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-tour="plant-list">
               {plants.map((p) => (
                 <li key={p.id}>
                   <Link href={`${base}/${p.id}`} className="card card-hover flex h-full flex-col gap-3">

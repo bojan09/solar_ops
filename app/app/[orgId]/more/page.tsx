@@ -17,7 +17,7 @@ export default async function More({ params }: { params: Promise<{ orgId: string
   const { t, lang } = await getDict();
   const c = opsCopy(lang);
   const base = `/app/${orgId}`;
-  const items: [string, string][] = [...(me.role !== 'viewer' ? [[`${base}/field`, t.navField]] as [string, string][] : []), [`${base}/alarms`, t.navAlarms], [`${base}/production`, t.navProduction], [`${base}/deadlines`, t.navDeadlines], [`${base}/plants`, t.navPlants], [`${base}/equipment`, t.navEquipment], [`${base}/contacts`, t.navContacts], [`${base}/help`, t.navHelp],
+  const items: [string, string][] = [...(me.role !== 'viewer' ? [[`${base}/field`, t.navField]] as [string, string][] : []), [`${base}/alarms`, t.navAlarms], [`${base}/production`, t.navProduction], [`${base}/deadlines`, t.navDeadlines], [`${base}/plants`, t.navPlants], [`${base}/equipment`, t.navEquipment], [`${base}/contacts`, t.navContacts], [`${base}/help`, t.navHelp], [`${base}/academy`, t.navAcademy],
     ...(me.role === 'owner' ? [[`${base}/team`, t.navTeam], [`${base}/settings`, c.settings]] as [string, string][] : []), ['/app/account', accountCopy(lang).account], ['/app?new=1', t.switchCompany]];
   return (
     <div className="flex flex-col gap-6">

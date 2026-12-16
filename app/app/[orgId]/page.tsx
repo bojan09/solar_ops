@@ -12,6 +12,8 @@ import { fmtDate, nowMs, todayIso } from '@/lib/dates';
 import { OrderList } from '@/components/ops/OrderList';
 import { ProductionChart, type DayPoint } from '@/components/production/ProductionChart';
 import { Meter, SegmentBar, Sparkline, StatTile } from '@/components/dash/Viz';
+import { TourOffer } from '@/components/tour/TourOffer';
+import { tourCopy } from '@/lib/copy/tour';
 
 const DAY = 86400000;
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
@@ -126,12 +128,14 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
           <p className="text-sm text-ink-3"><span className="first-letter:uppercase">{longDate}</span> · {t.roles[me.role]}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{org?.name}</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-tour="actions">
           {tech && <Link href={`${base}/field`} className="btn btn-primary"><Smartphone className="size-4" aria-hidden />{t.navField}</Link>}
           {me.role !== 'viewer' && plants.length > 0 && <Link href={`${base}/faults?report=1`} className="btn"><TriangleAlert className="size-4 text-danger" aria-hidden />{t.reportFault}</Link>}
           {owner && plants.length > 0 && <Link href={`${base}/work-orders?new=1#new`} className="btn btn-primary"><Plus className="size-4" aria-hidden />{k.newOrder}</Link>}
         </div>
       </header>
+
+      <TourOffer l={tourCopy(lang)} />
 
       {owner && nextStep && (
         <section className="card animate-rise flex flex-wrap items-center gap-4 p-5" aria-labelledby="setup-h">
@@ -147,7 +151,7 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
       )}
 
       {(plants.length > 0 || tech) && (attention.length ? (
-        <section className="card animate-rise p-0" aria-labelledby="att-h" style={d(60)}>
+        <section className="card animate-rise p-0" aria-labelledby="att-h" data-tour="attention" style={d(60)}>
           <h2 id="att-h" className="flex items-center gap-2 px-5 pt-4 pb-2 font-semibold"><AlertTriangle className="size-4 text-warn" aria-hidden />{k.attention}</h2>
           <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
             {attention.map((a) => (
@@ -167,14 +171,14 @@ export default async function CompanyHome({ params, searchParams }: { params: Pr
       ))}
 
       {tech && (
-        <section aria-labelledby="mine-h" className="space-y-3">
+        <section aria-labelledby="mine-h" data-tour="mine" className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2"><h2 id="mine-h" className="text-xl font-semibold">{t.myWork}</h2><span className="text-sm text-ink-3">{mine.length}</span></div>
           {mine.length ? <OrderList c={c} orgId={orgId} rows={mine} people={people} today={today} dateFmt={dateFmt} /> : <p className="card text-ink-2">{c.noMyWork}</p>}
         </section>
       )}
 
       {plants.length > 0 && (
-        <section className={`grid gap-3 sm:grid-cols-2 ${tech ? '' : 'xl:grid-cols-4'}`} aria-label={org?.name ?? ''}>
+        <section className={`grid gap-3 sm:grid-cols-2 ${tech ? '' : 'xl:grid-cols-4'}`} aria-label={org?.name ?? ''} data-tour="stats">
           {money && (
             <StatTile href={`${base}/production`} Icon={Factory} tone="text-brand" label={k.kpi.production} delay={100}
               value={money.hasData ? n(money.actual) : '—'} unit={money.hasData ? 'kWh' : undefined}

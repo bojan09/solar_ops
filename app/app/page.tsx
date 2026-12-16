@@ -20,8 +20,10 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const list = await myCompanies(user.id);
   const active = list.filter((c) => c.status === 'active');
   const pending = list.filter((c) => c.status === 'pending');
-  // One company and nothing to decide: go straight in.
-  if (active.length === 1 && !pending.length && !sp.error && !sp.new) redirect(`/app/${active[0].orgId}`);
+  // One company and nothing to decide: go straight in (a practice company from the Academy does not count).
+  const real = active.filter((c) => !c.practice);
+  if (real.length === 1 && sp.academy) redirect(`/app/${real[0].orgId}/academy#practice`);
+  if (real.length === 1 && !pending.length && !sp.error && !sp.new) redirect(`/app/${real[0].orgId}`);
   const err = sp.error ? (t.errInvite[sp.error] ?? t.errGeneric) : '';
   return (
     <>
@@ -41,7 +43,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
                 <li key={c.orgId}>
                   <Link href={`/app/${c.orgId}`} className="card card-hover group flex items-center gap-4">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><Building2 className="size-5" aria-hidden /></span>
-                    <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{c.name}</span><span className="mt-1 block"><RoleBadge role={c.role} label={t.roles[c.role]} /></span></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{c.name}</span><span className="mt-1 flex flex-wrap gap-1.5"><RoleBadge role={c.role} label={t.roles[c.role]} />{c.practice && <span className="badge bg-sun-soft text-sun-strong">{t.practice}</span>}</span></span>
                     <ArrowRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </Link>
                 </li>

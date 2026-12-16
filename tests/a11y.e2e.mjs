@@ -63,7 +63,8 @@ test('axe: company pages as Owner, desktop and phone', async () => {
 
   const pages = ['', '/work-orders', '/field', '/faults', '/alarms', '/production', '/plants', '/plants?view=map', '/plants/new',
     plant.slice(org.length), `${plant.slice(org.length)}/edit`, '/equipment', '/contacts', '/deadlines', '/scan', '/team', '/settings',
-    '/notifications', '/more', '/help', '/help/field-mode', '/help?q=QR'];
+    '/notifications', '/more', '/help', '/help/field-mode', '/help?q=QR',
+    '/academy', '/academy/owner', '/academy/owner/lesson/owner-1-setup.getting-started', '/academy/owner/test/owner-1-setup'];
   const all = [];
   for (const { viewport, colorScheme } of RUNS) {
     await p.setViewportSize(viewport);

@@ -3,16 +3,16 @@ import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import type { Role, MembershipStatus } from '@/lib/database.types';
 
-export type MyCompany = { orgId: string; name: string; role: Role; status: MembershipStatus };
+export type MyCompany = { orgId: string; name: string; role: Role; status: MembershipStatus; practice: boolean };
 
 export async function myCompanies(userId: string): Promise<MyCompany[]> {
   const supabase = await createClient();
   const { data: ms } = await supabase.from('memberships').select('org_id, role, status').eq('user_id', userId).neq('status', 'removed');
   if (!ms?.length) return [];
-  const { data: orgs } = await supabase.from('organizations').select('id, name').in('id', ms.map((m) => m.org_id));
-  const names = new Map((orgs ?? []).map((o) => [o.id, o.name]));
-  return ms.map((m) => ({ orgId: m.org_id, name: names.get(m.org_id) ?? '—', role: m.role as Role, status: m.status as MembershipStatus }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const { data: orgs } = await supabase.from('organizations').select('id, name, practice').in('id', ms.map((m) => m.org_id));
+  const byId = new Map((orgs ?? []).map((o) => [o.id, o]));
+  return ms.map((m) => ({ orgId: m.org_id, name: byId.get(m.org_id)?.name ?? '—', role: m.role as Role, status: m.status as MembershipStatus, practice: !!byId.get(m.org_id)?.practice }))
+    .sort((a, b) => Number(a.practice) - Number(b.practice) || a.name.localeCompare(b.name));
 }
 
 // Cached per request: the layout and the page both ask, the database is asked once.

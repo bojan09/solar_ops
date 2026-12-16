@@ -35,17 +35,17 @@ export default async function Faults({ params, searchParams }: { params: Promise
       {okMsg && <p className="ok" role="status">{okMsg}</p>}
       {sp.oe && <p className="error" role="alert">{c.err[sp.oe] ?? c.err.generic}</p>}
       {canReport && plants.length > 0 && (
-        <details className="card p-0" open={!!sp.report}>
+        <details className="card p-0" open={!!sp.report} data-tour="fault-report">
           <summary className="flex min-h-12 cursor-pointer list-none items-center px-6 font-semibold text-danger [&::-webkit-details-marker]:hidden"><TriangleAlert className="mr-2 size-4" aria-hidden />{c.report}</summary>
           <div className="border-t border-line p-6"><ReportFaultForm c={c} orgId={orgId} plants={plants} back={base} /></div>
         </details>
       )}
       {onPlant && <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">{c.fields.plant}: <Link href={`${base}?s=${status ?? 'all'}`} className="badge bg-brand-soft text-brand-ink">{onPlant.code} · {onPlant.name} <X className="size-3" aria-label="×" /></Link></p>}
-      <nav className="flex flex-wrap gap-1" aria-label={c.faults}>
+      <nav className="flex flex-wrap gap-1" aria-label={c.faults} data-tour="fault-filters">
         {tabs.map(([k, label]) => <Link key={k} href={`${base}?s=${k}${pq}`} aria-current={(status ?? 'all') === k ? 'page' : undefined} className={`inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium ${(status ?? 'all') === k ? 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-surface-2'}`}>{label}</Link>)}
       </nav>
       {rows.length ? (
-        <ul className="card divide-y divide-line overflow-hidden p-0">
+        <ul className="card divide-y divide-line overflow-hidden p-0" data-tour="fault-list">
           {rows.map((f) => (
             <li key={f.id}>
               <Link href={`${base}/${f.id}`} className="flex min-h-16 items-center gap-3 px-5 py-3 hover:bg-surface-2">

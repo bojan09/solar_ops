@@ -9,6 +9,9 @@ import { membershipIn } from '@/lib/data';
 import { META, canRead, docOf, isSlug } from '@/lib/help';
 import { HelpText } from '@/components/help/HelpText';
 import { PrintButton } from '@/components/help/PrintButton';
+import { tourCopy } from '@/lib/copy/tour';
+import { tourForSlug, tourHref } from '@/lib/tours';
+import { Compass } from 'lucide-react';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -27,12 +30,16 @@ export default async function HelpArticle({ params }: { params: Promise<{ orgId:
   const base = `/app/${orgId}/help`;
   const related = META[slug].related.filter((s) => canRead(s, me.role));
   const roles = META[slug].roles.map((r) => c.roles[r]).join(', ');
+  const tour = tourForSlug(slug, me.role);
 
   return (
     <article className="flex max-w-3xl flex-col gap-6">
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href={base} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-brand"><ArrowLeft className="size-4" aria-hidden />{c.back}</Link>
-        <PrintButton label={c.print} />
+        <span className="flex flex-wrap gap-2">
+          {tour && <Link href={tourHref(orgId, tour)} className="btn btn-sm"><Compass className="size-3.5" aria-hidden />{tourCopy(lang).showMe}</Link>}
+          <PrintButton label={c.print} />
+        </span>
       </div>
       {/* A div, not <header>: the print stylesheet hides the app's header bars. */}
       <div className="animate-rise">

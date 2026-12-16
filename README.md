@@ -87,6 +87,9 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 - E-mail (free, Gmail SMTP): sign-in codes via Supabase Auth SMTP; invitations and notifications (assigned work order, critical fault, daily summary) via `private.email_outbox` and the Edge Function `notify-email`, sent within 5 minutes once its SMTP secrets exist; each person can switch notification e-mails off on the Account page. Setup: `docs/OPERATIONS.md` §1a.
 - Legal pages read the operator's details from `LEGAL_*` environment variables (`lib/legal-entity.ts`); the draft notice and `noindex` go away once all are set and `LEGAL_REVIEWED=1`.
 - Help ("Како функционира", `/app/<orgId>/help`): 17 role-based articles in Macedonian and English (`lib/help`), server-side search, a "?" button that opens the article for the current screen, print / save as PDF. Text describes only what the app does; owners see every article.
+- Academy (`/app/<orgId>/academy`): a training path per role (Owner, Technician, Viewer) built from the help articles, a test per module (graded in the database, the right answers never reach the browser), modules unlock in order, a printable certificate at the end. Owners see the team's progress and assign extra paths with an optional due date (the member is notified). Included in both data exports.
+- Practice company (Academy → Exercises): a personal sandbox with demo data (a plant, its structure, two faults, a work order) for Owners and Technicians. Exercises (report a fault, work order from a fault, start, complete, close, add a plant) tick off from what the person actually did in it, checked by the database. Marked with a banner and a badge, no invitations, no daily digest, deleted on request or after 30 days.
+- Guided tours (`lib/tours.ts`): spotlight walkthroughs of the overview, work orders, faults, plants and team screens, started with `?tour=<id>` from a one-time offer on the overview, the "Show me on screen" button of a help article or an Academy lesson. Steps point at `data-tour` elements and skip those not on the screen; keyboard (Esc, ←/→) and reduced motion supported; the overlay code loads only when a tour starts.
 - Money (energy price, losses in денари, priority thresholds) is Owner-only, enforced in the database; Viewers and Technicians see energy (kWh) only.
 - Update bar (`components/UpdateBar.tsx`): "new changes" when someone else changed the company's data (polls `org_settings.activity_at` every 30 s while visible) and "new version" after a deploy (`/version` vs the build's `NEXT_PUBLIC_APP_VERSION`).
 - Performance: functions run in London (`vercel.json` → `lhr1`, next to the database); per-request caching of the user and membership; a loading skeleton for company pages; the Supabase browser library is loaded only where needed (lazy in the error reporter, update bar and sign-out).
@@ -96,7 +99,7 @@ In the cloud sandbox, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 ## Checks
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
-E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, account, a11y, help, tenancy
+E2E_PW=... NODE_USE_ENV_PROXY=1 node --test tests/plants.e2e.mjs   # also equipment, import, contacts, operations, field, alarms, production, field-offline, notifications, account, a11y, help, academy, tour, practice, tenancy
 ```
 The e2e test needs three password users (`e2e-owner|tech|outsider@solarops.test`) on the target project, and deletes nothing itself — run `tests/cleanup.sql` before each suite (tenancy expects a clean slate) and after the last.
 

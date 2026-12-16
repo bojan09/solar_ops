@@ -5,7 +5,8 @@ import { createClient, currentUser } from '@/lib/supabase/server';
 import { membershipIn, WO_COLS } from '@/lib/data';
 
 const TABLES = ['plants', 'positions', 'equipment_types', 'equipment_models', 'equipment', 'installations', 'contacts', 'faults', 'work_orders', 'wo_events',
-  'attachments', 'alarms', 'production_daily', 'deadlines', 'org_settings'] as const;
+  'attachments', 'alarms', 'production_daily', 'deadlines', 'org_settings',
+  'academy_progress', 'academy_attempts', 'academy_assignments', 'academy_certificates'] as const;
 const PAGE = 1000;
 // Money columns are not readable directly (Owner-only through org_money / wo_money); they are merged back below.
 const COLS: Partial<Record<(typeof TABLES)[number], string>> = {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Bell, CalendarClock, CheckCheck, ClipboardCheck, ClipboardList, TriangleAlert } from 'lucide-react';
+import { Bell, CalendarClock, CheckCheck, ClipboardCheck, ClipboardList, GraduationCap, TriangleAlert } from 'lucide-react';
 import { getDict } from '@/lib/i18n';
 import { notifyCopy } from '@/lib/copy/notify';
 import { currentUser } from '@/lib/supabase/server';
@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: notifyCopy(lang).title };
 }
 
-const ICON = { wo_assigned: ClipboardList, wo_completed: ClipboardCheck, fault_critical: TriangleAlert, daily_digest: CalendarClock } as const;
-const TONE: Record<string, string> = { wo_assigned: 'bg-brand-soft text-brand', wo_completed: 'bg-ok-soft text-ok', fault_critical: 'bg-danger-soft text-danger', daily_digest: 'bg-warn-soft text-warn' };
+const ICON = { wo_assigned: ClipboardList, wo_completed: ClipboardCheck, fault_critical: TriangleAlert, daily_digest: CalendarClock, academy_assigned: GraduationCap } as const;
+const TONE: Record<string, string> = { wo_assigned: 'bg-brand-soft text-brand', wo_completed: 'bg-ok-soft text-ok', fault_critical: 'bg-danger-soft text-danger', daily_digest: 'bg-warn-soft text-warn', academy_assigned: 'bg-sun-soft text-sun-strong' };
 
 export default async function Notifications({ params }: { params: Promise<{ orgId: string }> }) {
   const { orgId } = await params;

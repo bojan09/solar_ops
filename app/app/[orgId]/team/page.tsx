@@ -19,7 +19,7 @@ export default async function Team({ params, searchParams }: { params: Promise<{
   if (!me || me.status !== 'active' || me.role !== 'owner') notFound();
   const { t, lang } = await getDict();
   const supabase = await createClient();
-  const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).single();
+  const { data: org } = await supabase.from('organizations').select('name, practice').eq('id', orgId).single();
   const team = await teamOf(orgId);
   const invites = await invitationsOf(orgId);
   const fmt = (d: string) => new Intl.DateTimeFormat(lang === 'mk' ? 'mk-MK' : 'en-GB', { dateStyle: 'medium' }).format(new Date(d));
@@ -35,7 +35,7 @@ export default async function Team({ params, searchParams }: { params: Promise<{
       <div><p className="text-sm text-ink-3">{org?.name}</p><h1 className="mt-1 text-3xl font-semibold tracking-tight">{t.team}</h1></div>
       {sp.error && <p className="error" role="alert">{t.errInvite[sp.error] ?? t.errGeneric}</p>}
 
-      <section className="card" aria-labelledby="pending-h">
+      <section className="card" aria-labelledby="pending-h" data-tour="team-pending">
         <h2 id="pending-h" className="mb-3 text-lg font-semibold">{t.waitingApproval} <span className="badge bg-sun-soft text-sun-strong">{pending.length}</span></h2>
         {pending.length ? <ul className="divide-y divide-line" data-testid="pending-list">{pending.map((m) => (
           <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -47,7 +47,7 @@ export default async function Team({ params, searchParams }: { params: Promise<{
           </li>))}</ul> : <p className="text-sm text-ink-2">{t.noPending}</p>}
       </section>
 
-      <section className="card" aria-labelledby="members-h">
+      <section className="card" aria-labelledby="members-h" data-tour="team-members">
         <h2 id="members-h" className="mb-3 text-lg font-semibold">{t.members} <span className="badge bg-surface-2 text-ink-2">{active.length}</span></h2>
         <ul className="divide-y divide-line" data-testid="member-list">{active.map((m) => (
           <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -61,7 +61,8 @@ export default async function Team({ params, searchParams }: { params: Promise<{
           </li>))}</ul>
       </section>
 
-      <section aria-labelledby="inv-h" className="flex flex-col gap-4">
+      {org?.practice ? <p className="notice">{t.practiceNoInvites}</p> : (
+      <section aria-labelledby="inv-h" data-tour="team-invite" className="flex flex-col gap-4">
         <h2 id="inv-h" className="text-lg font-semibold">{t.invites}</h2>
         <InviteForms orgId={orgId} t={t as unknown as Record<string, string>} roles={t.roles} errors={t.errInvite} />
         <div className="card">
@@ -79,6 +80,7 @@ export default async function Team({ params, searchParams }: { params: Promise<{
           })}</ul> : <p className="text-sm text-ink-2">{t.noInvites}</p>}
         </div>
       </section>
+      )}
     </div>
   );
 }

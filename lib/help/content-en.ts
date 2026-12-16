@@ -21,7 +21,10 @@ export const en: Record<Slug, Doc> = {
 > More than one company? **Switch company** in the menu moves between them.
 
 ## Help on every page
-The **?** button at the top of the app opens the article for the page you are on. All help is under **Help** in the menu.`,
+The **?** button at the top of the app opens the article for the page you are on. All help is under **Help** in the menu.
+
+## Training
+The **Academy** (in the menu, next to Help) has a path for your role: short lessons, a test for each module and a certificate at the end. The Owner can also assign you another path.`,
   },
   overview: {
     title: 'Overview (dashboard)',

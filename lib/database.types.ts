@@ -18,9 +18,9 @@ export type Database = {
         Relationships: [{ foreignKeyName: 'memberships_org_id_fkey'; columns: ['org_id']; isOneToOne: false; referencedRelation: 'organizations'; referencedColumns: ['id'] }];
       };
       organizations: {
-        Row: { created_at: string; created_by: string; id: string; name: string };
-        Insert: { created_at?: string; created_by?: string; id?: string; name: string };
-        Update: { created_at?: string; created_by?: string; id?: string; name?: string };
+        Row: { created_at: string; created_by: string; id: string; name: string; practice: boolean };
+        Insert: { created_at?: string; created_by?: string; id?: string; name: string; practice?: boolean };
+        Update: { created_at?: string; created_by?: string; id?: string; name?: string; practice?: boolean };
         Relationships: [];
       };
       plants: {
@@ -40,6 +40,14 @@ export type Database = {
       work_orders: { Row: WorkOrderRow; Insert: never; Update: never; Relationships: [] };
       wo_events: { Row: WoEventRow; Insert: never; Update: never; Relationships: [] };
       notifications: { Row: NotificationRow; Insert: never; Update: { read_at?: string | null }; Relationships: [] };
+      academy_paths: { Row: { id: string; role: Role; sort: number; title_mk: string; title_en: string; summary_mk: string; summary_en: string }; Insert: never; Update: never; Relationships: [] };
+      academy_modules: { Row: { id: string; path_id: string; sort: number; title_mk: string; title_en: string; pass_pct: number }; Insert: never; Update: never; Relationships: [] };
+      academy_lessons: { Row: { id: string; module_id: string; sort: number; help_slug: string; minutes: number }; Insert: never; Update: never; Relationships: [] };
+      academy_questions: { Row: { id: number; module_id: string; sort: number; q_mk: string; q_en: string; options_mk: string[]; options_en: string[] }; Insert: never; Update: never; Relationships: [] };
+      academy_progress: { Row: { org_id: string; user_id: string; lesson_id: string; done_at: string }; Insert: never; Update: never; Relationships: [] };
+      academy_attempts: { Row: { id: number; org_id: string; user_id: string; module_id: string; score: number; total: number; passed: boolean; at: string }; Insert: never; Update: never; Relationships: [] };
+      academy_assignments: { Row: { org_id: string; user_id: string; path_id: string; due_date: string | null; assigned_by: string | null; created_at: string }; Insert: never; Update: never; Relationships: [] };
+      academy_certificates: { Row: { id: string; number: string; org_id: string; user_id: string; path_id: string; issued_at: string }; Insert: never; Update: never; Relationships: [] };
       push_subscriptions: { Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; user_agent: string | null; created_at: string; last_ok_at: string | null; failures: number }; Insert: never; Update: never; Relationships: [] };
       production_daily: { Row: { id: string; org_id: string; plant_id: string; day: string; kwh: number; source: string; updated_at: string; updated_by: string | null }; Insert: never; Update: never; Relationships: [] };
       deadlines: { Row: DeadlineRow; Insert: { org_id: string; plant_id?: string | null; kind: string; title: string; due_date: string; notes?: string | null }; Update: { plant_id?: string | null; kind?: string; title?: string; due_date?: string; notes?: string | null; done_at?: string | null }; Relationships: [] };
@@ -88,6 +96,14 @@ export type Database = {
       loss_preview: { Args: { p_plant: string; p_position?: string | null }; Returns: { kwp: number; kwh: number; mkd: number | null; priority: string }[] };
       org_money: { Args: { p_org: string }; Returns: Json };
       wo_money: { Args: { p_org: string; p_wo?: string | null }; Returns: { id: string; est_loss_mkd: number | null }[] };
+      academy_mark_read: { Args: { p_org: string; p_lesson: string }; Returns: undefined };
+      academy_submit_quiz: { Args: { p_org: string; p_module: string; p_answers: number[] }; Returns: Json };
+      academy_issue_certificate: { Args: { p_org: string; p_path: string }; Returns: string };
+      academy_assign: { Args: { p_org: string; p_user: string; p_path: string; p_due?: string | null }; Returns: undefined };
+      academy_unassign: { Args: { p_org: string; p_user: string; p_path: string }; Returns: undefined };
+      practice_start: { Args: { p_lang?: string }; Returns: string };
+      practice_delete: { Args: Record<PropertyKey, never>; Returns: undefined };
+      practice_status: { Args: Record<PropertyKey, never>; Returns: Json };
       import_structure: { Args: { p_plant: string; p_rows: Json }; Returns: Json };
       import_units: { Args: { p_plant: string; p_rows: Json }; Returns: Json };
       plant_totals: { Args: { p_plant: string }; Returns: PlantTotals[] };

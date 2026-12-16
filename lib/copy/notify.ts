@@ -9,7 +9,7 @@ const mk = {
   pushDenied: 'Прелистувачот ги блокира известувањата за оваа страница. Дозволете ги во поставките на прелистувачот.',
   pushUnsupported: 'Овој прелистувач не поддржува известувања. На iPhone прво додајте ја апликацијата на почетниот екран (Сподели → Додај на почетен екран).',
   pushError: 'Не успеа. Обидете се повторно.',
-  kinds: { wo_assigned: 'Налог', wo_completed: 'Завршен налог', fault_critical: 'Критичен дефект', daily_digest: 'Дневен преглед' } as Record<string, string>,
+  kinds: { wo_assigned: 'Налог', wo_completed: 'Завршен налог', fault_critical: 'Критичен дефект', daily_digest: 'Дневен преглед', academy_assigned: 'Академија' } as Record<string, string>,
   done: 'Означено.',
 };
 export type NotifyCopy = typeof mk;
@@ -22,7 +22,7 @@ const en: NotifyCopy = {
   pushDenied: 'The browser blocks notifications for this site. Allow them in the browser settings.',
   pushUnsupported: 'This browser does not support notifications. On iPhone, add the app to the Home Screen first (Share → Add to Home Screen).',
   pushError: 'That did not work. Try again.',
-  kinds: { wo_assigned: 'Work order', wo_completed: 'Completed work order', fault_critical: 'Critical fault', daily_digest: 'Daily summary' },
+  kinds: { wo_assigned: 'Work order', wo_completed: 'Completed work order', fault_critical: 'Critical fault', daily_digest: 'Daily summary', academy_assigned: 'Academy' },
   done: 'Marked.',
 };
 export const notifyCopy = (lang: Lang) => (lang === 'en' ? en : mk);

@@ -37,7 +37,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
 export function BottomNav({ items, label }: { items: NavItem[]; label: string }) {
   const isActive = useActive();
   return (
-    <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav aria-label={label} data-tour="nav" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <ul className="mx-auto flex max-w-md">
         {items.map((i) => {
           const Icon = ICONS[i.icon];

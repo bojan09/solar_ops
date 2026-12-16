@@ -27,9 +27,11 @@ Migrations in `migrations/` are applied to the project in order; file names matc
 | 20261214195707 wo_fault_same_plant | Pre-launch review: faults linked to a work order must be on the work order's plant |
 | 20261214210655 org_activity | `org_settings.activity_at`, touched by row triggers on shared company tables (at most one write per transaction); every company gets its settings row on creation (backfilled). Powers the app's "new changes" button |
 | 20261214213714 money_owner_only | Energy price, priority thresholds and a work order's loss in денари readable by Owners only (`org_money`, `wo_money`; `loss_preview` gives денари to Owners only); direct column reads refused for everyone |
+| 20261215104734 academy | Academy: paths per role, modules, lessons (help articles), questions (right options never readable by clients), progress, attempts, assignments, certificates. Grading, module order (sequential unlock), attempt limit (10 per hour), certificates (`SO-YYYY-000001`) and Owner assignments (with a notification) are enforced by database functions; progress is readable by its owner and the company's Owners |
+| 20261215131315 practice | Practice company for Academy exercises: `organizations.practice`, `practice_start` (one per person, seeded with a plant, structure, two faults and a work order), `practice_status` (exercises checked from what the person did after the seed), `practice_delete`; no invitations, no daily digest, deleted after 30 days (cron `practice-purge`) |
 
 ## Tests
-`tests/*.test.sql` (tenancy_core, plants, equipment, imports, contacts, operations, attachments, alarms, storage_gc, production, offline_ops, notifications, account_lifecycle, error_log, email_outbox, wo_fault_same_plant, money_owner_only, security_matrix) check access rules with fictitious users. Run it inside a transaction and roll back:
+`tests/*.test.sql` (tenancy_core, plants, equipment, imports, contacts, operations, attachments, alarms, storage_gc, production, offline_ops, notifications, account_lifecycle, error_log, email_outbox, wo_fault_same_plant, money_owner_only, academy, practice, security_matrix) check access rules with fictitious users. Run it inside a transaction and roll back:
 `begin; <file contents>; rollback;` (SQL editor or MCP `execute_sql`). It raises an exception on the first failed rule.
 
 ## Functions the app calls (RPC, signed-in users only)
